@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>制造企业成本会计 · 在线面试测评系统</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .option-card {
+      transition: all 0.16s ease;
+    }
+    .option-card:hover:not(.disabled-option) {
+      border-color: #3b82f6;
+      background-color: #eff6ff;
+    }
+    .option-selected {
+      border-color: #2563eb !important;
+      background-color: #eff6ff !important;
+      box-shadow: 0 0 0 1px #2563eb;
+    }
+    .option-correct {
+      border-color: #16a34a !important;
+      background-color: #f0fdf4 !important;
+    }
+    .option-wrong {
+      border-color: #dc2626 !important;
+      background-color: #fef2f2 !important;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .print-break { page-break-inside: avoid; }
+    }
+    .tech-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(37, 99, 235, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(37, 99, 235, 0.07) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+    .glass-login {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 20px 50px rgba(37, 99, 235, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .tech-node {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 3D Tech Login Cover (Light Tone) -->
+  <section id="loginCover" class="relative min-h-screen w-full overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50/80 to-indigo-100/70 text-slate-900 flex items-center justify-center p-4 sm:p-6 no-print">
+    <canvas id="bg3dCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+    <div class="absolute inset-0 tech-grid-bg pointer-events-none"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-white/30 via-transparent to-blue-100/40 pointer-events-none"></div>
+
+    <!-- Floating Financial Telemetry Elements (Desktop) -->
+    <div class="hidden lg:flex tech-node absolute top-10 left-10 rounded-xl px-4 py-2.5 items-center gap-3 text-xs">
+      <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+      <div>
+        <div class="text-blue-700 font-semibold tracking-wide">成本核算 · 料 / 工 / 费</div>
+        <div class="text-slate-500 text-[11px]">Direct Material · Labor · Overhead</div>
+      </div>
+    </div>
+
+    <div class="hidden lg:flex tech-node absolute top-10 right-10 rounded-xl px-4 py-2.5 items-center gap-3 text-xs">
+      <i data-lucide="git-compare" class="w-4 h-4 text-emerald-600"></i>
+      <div>
+        <div class="text-emerald-700 font-semibold tracking-wide">ERP 账实对账 · 100%</div>
+        <div class="text-slate-500 text-[11px]">工单领料 · 入库跟踪 · 台账核对</div>
+      </div>
+    </div>
+
+    <div class="hidden lg:flex tech-node absolute bottom-10 left-10 rounded-xl px-4 py-2.5 items-center gap-3 text-xs">
+      <i data-lucide="layers" class="w-4 h-4 text-indigo-600"></i>
+      <div>
+        <div class="text-indigo-700 font-semibold tracking-wide">BOM 标准成本 &amp; 差异分析</div>
+        <div class="text-slate-500 text-[11px]">量差 · 价差 · 损耗率校准</div>
+      </div>
+    </div>
+
+    <div class="hidden lg:flex tech-node absolute bottom-10 right-10 rounded-xl px-4 py-2.5 items-center gap-3 text-xs">
+      <i data-lucide="pie-chart" class="w-4 h-4 text-amber-600"></i>
+      <div>
+        <div class="text-amber-700 font-semibold tracking-wide">在制品 WIP · 月度关账</div>
+        <div class="text-slate-500 text-[11px]">约当产量分摊 · 利润真实可信</div>
+      </div>
+    </div>
+
+    <!-- Center Login Card -->
+    <div class="relative z-10 w-full max-w-md glass-login rounded-3xl border border-blue-200/80 p-6 sm:p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[11px] font-semibold tracking-widest uppercase">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+          FINANCE &amp; COST MATRIX
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">制造企业成本会计 · 在线测评</h1>
+        <p class="text-xs text-slate-500">成本核算 · 账实对账 · 差异分析 · 30分钟限时考核</p>
+      </div>
+
+      <!-- Mini Financial Metrics Strip -->
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="rounded-xl bg-blue-50/70 border border-blue-100 py-2 px-1">
+          <div class="text-[10px] text-slate-500">核算维度</div>
+          <div class="text-xs font-bold text-blue-700 mt-0.5">料 · 工 · 费</div>
+        </div>
+        <div class="rounded-xl bg-emerald-50/70 border border-emerald-100 py-2 px-1">
+          <div class="text-[10px] text-slate-500">考核题量</div>
+          <div class="text-xs font-bold text-emerald-700 mt-0.5">32题 / 100分</div>
+        </div>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-100 py-2 px-1">
+          <div class="text-[10px] text-slate-500">答题时限</div>
+          <div class="text-xs font-bold text-amber-700 mt-0.5">30 分钟</div>
+        </div>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="loginAccount" class="block text-xs font-semibold text-slate-700 mb-1.5">选择面试账号</label>
+          <div class="relative">
+            <select id="loginAccount" class="w-full appearance-none rounded-xl bg-white border border-slate-300 focus:border-blue-500 focus:outline-none px-4 py-2.5 text-sm text-slate-900 pr-10 shadow-2xs">
+              <option value="成本会计">成本会计</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
+        </div>
+
+        <div>
+          <label for="loginBankSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">选择测评题库（5套同等难度）</label>
+          <div class="relative">
+            <select id="loginBankSelect" class="w-full appearance-none rounded-xl bg-white border border-slate-300 focus:border-blue-500 focus:outline-none px-4 py-2.5 text-sm text-slate-900 pr-10 shadow-2xs">
+              <option value="bank1">题库 A · 综合制造通用卷</option>
+              <option value="bank2">题库 B · 电子线材与装配制造卷</option>
+              <option value="bank3">题库 C · 机械加工与五金制造卷</option>
+              <option value="bank4">题库 D · 注塑与化工连续制造卷</option>
+              <option value="bank5">题库 E · 新能源与精密部件制造卷</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="loginPassword" class="block text-xs font-semibold text-slate-700">登录密码</label>
+            <span class="text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">提示：密码为 123</span>
+          </div>
+          <div class="relative">
+            <input id="loginPassword" type="password" placeholder="请输入登录密码（123）" class="w-full rounded-xl bg-white border border-slate-300 focus:border-blue-500 focus:outline-none px-4 py-2.5 text-sm text-slate-900 pr-10 shadow-2xs" />
+            <button id="togglePwdBtn" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600" title="显示/隐藏密码">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="loginError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+
+        <button id="loginSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2 transition">
+          <span>进入测评系统</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Exam App Wrapper -->
+  <div id="examApp" class="hidden min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="calculator" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">制造企业成本会计 · 在线面试测评</h1>
+          <p class="text-xs text-slate-500 hidden sm:block truncate">基于「料工费归集分配 + 日/周/月全流程」实务能力评估（满分100分）</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- 30-Min Countdown Timer (No Manual Pause) -->
+        <div id="timerBox" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-500"></i>
+          <span class="hidden sm:inline text-slate-500">剩余</span>
+          <span id="timerDisplay" class="font-mono font-bold">30:00</span>
+        </div>
+
+
+
+        <!-- Submit Button -->
+        <button id="submitExamBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          <span id="submitBtnText">提交答卷</span>
+        </button>
+      </div>
+    </div>
+    <!-- Progress Strip -->
+    <div class="h-1 bg-slate-100 w-full">
+      <div id="topProgressBar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 flex flex-col lg:flex-row gap-6">
+
+    <!-- Left Sidebar: Candidate Info & Answer Sheet -->
+    <aside class="w-full lg:w-72 shrink-0 space-y-4 no-print">
+      <!-- Candidate Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">应聘者信息</span>
+          <span id="statusBadge" class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">答题中</span>
+        </div>
+        <div class="space-y-2.5">
+          <div>
+            <label for="candidateName" class="block text-xs text-slate-500 mb-1">姓名</label>
+            <input id="candidateName" type="text" placeholder="请输入应聘者姓名" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-200 focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label for="candidateBankSelect" class="block text-xs text-slate-500 mb-1">当前题库（开考前可切换）</label>
+            <select id="candidateBankSelect" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:border-blue-500 bg-white">
+              <option value="bank1">题库 A · 综合制造通用卷</option>
+              <option value="bank2">题库 B · 电子线材与装配制造卷</option>
+              <option value="bank3">题库 C · 机械加工与五金制造卷</option>
+              <option value="bank4">题库 D · 注塑与化工连续制造卷</option>
+              <option value="bank5">题库 E · 新能源与精密部件制造卷</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="candidateRole" class="block text-xs text-slate-500 mb-1">应聘岗位</label>
+              <input id="candidateRole" type="text" value="成本会计" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label for="candidateExp" class="block text-xs text-slate-500 mb-1">工作年限</label>
+              <select id="candidateExp" class="w-full px-2 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:border-blue-500 bg-white">
+                <option value="1年以内">1年以内</option>
+                <option value="1-3年" selected>1-3年</option>
+                <option value="3-5年">3-5年</option>
+                <option value="5年以上">5年以上</option>
+              </select>
+            </div>
+          </div>
+          <button id="startExamBtn" type="button" class="w-full mt-2 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span id="startExamBtnText">填完姓名，点击开始答题</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Question Navigation Grid -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm lg:sticky lg:top-24">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-bold text-slate-800">答题卡 (<span id="answeredCount">0</span>/32)</h2>
+          <button id="resetExamBtn" type="button" class="text-xs text-slate-400 hover:text-red-600 transition">重置答卷</button>
+        </div>
+        <div class="mb-3 px-3 py-2 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-between text-xs">
+          <span class="text-slate-600 font-medium">实时得分统计（60分及格）</span>
+          <span class="font-bold text-blue-700"><span id="liveScoreDisplay">0</span> / 100 分</span>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex items-center gap-3 text-[11px] text-slate-500 mb-3 pb-2.5 border-b border-slate-100">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-blue-600 inline-block"></span>已答</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-100 border border-slate-300 inline-block"></span>未答</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span>标记</span>
+        </div>
+
+        <div id="answerGrid" class="space-y-3 max-h-[52vh] overflow-y-auto pr-1">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 space-y-5">
+
+      <!-- Result Dashboard (Hidden until submitted) -->
+      <section id="resultDashboard" class="hidden bg-white rounded-2xl border border-blue-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold mb-1.5">
+              <i data-lucide="award" class="w-3.5 h-3.5"></i> 面试测评结果报告
+            </div>
+            <h2 class="text-xl font-bold text-slate-900 flex flex-wrap items-center gap-2">
+              <span><span id="reportCandidateName">候选人</span> · 客观与计算得分：<span id="totalScoreDisplay" class="text-blue-600">0</span> / 100 分</span>
+              <span id="passBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
+            </h2>
+            <p id="reportSummaryText" class="text-xs sm:text-sm text-slate-500 mt-1"></p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button id="printReportBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700">
+              <i data-lucide="printer" class="w-4 h-4"></i> 打印/导出PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Score Breakdown & Radar Chart -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+          <div class="space-y-2.5" id="sectionScoreBreakdown">
+            <!-- Populated by JS -->
+          </div>
+          <div class="relative h-64 bg-slate-50 rounded-xl p-3 border border-slate-100">
+            <canvas id="competencyRadarChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Framework Reference Banner (Collapsible) -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden no-print">
+        <button id="toggleFrameworkBtn" type="button" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">制造企业成本会计全流程考点图谱（参考截图）</h2>
+              <p class="text-xs text-slate-500">料工费归集分配 · 每日/每周/每月动作 · 成本差异与利润真实性</p>
+            </div>
+          </div>
+          <i id="frameworkChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform"></i>
+        </button>
+        <div id="frameworkContent" class="hidden px-5 pb-5 pt-2 border-t border-slate-100 bg-slate-50/50">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="bg-white p-3.5 rounded-xl border border-blue-100">
+              <div class="font-bold text-blue-700 mb-1.5 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-blue-600"></span> 每日工作（5项）
+              </div>
+              <ul class="space-y-1 text-slate-600 list-disc list-inside">
+                <li>领料单据检查</li>
+                <li>入库数据跟踪</li>
+                <li>废品/不良品处理</li>
+                <li>BOM及标准成本维护</li>
+                <li>回答成本相关疑问</li>
+              </ul>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-emerald-100">
+              <div class="font-bold text-emerald-700 mb-1.5 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span> 每周固定动作（4项）
+              </div>
+              <ul class="space-y-1 text-slate-600 list-disc list-inside">
+                <li>汇总生产工单完成情况</li>
+                <li>检查在产品台账</li>
+                <li>与ERP数据核对</li>
+                <li>整理本周成本差异并做简要分析</li>
+              </ul>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-purple-100">
+              <div class="font-bold text-purple-700 mb-1.5 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-purple-600"></span> 每月重点工作（6项）
+              </div>
+              <ul class="space-y-1 text-slate-600 list-disc list-inside">
+                <li>收集基础数据（料/工/费）</li>
+                <li>在产品盘点与分摊</li>
+                <li>计算完工产品成本</li>
+                <li>生成成本报表 &amp; 成本差异分析</li>
+                <li>成本核算关账</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Filter Tabs -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 no-print" id="sectionTabs">
+        <button data-filter="all" class="filter-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white whitespace-nowrap transition">全部题目 (32)</button>
+        <button data-filter="single" class="filter-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 whitespace-nowrap transition">一、单选题 (10)</button>
+        <button data-filter="calc_choice" class="filter-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 whitespace-nowrap transition">二、计算选择题 (5)</button>
+        <button data-filter="multiple" class="filter-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 whitespace-nowrap transition">三、多选题 (5)</button>
+        <button data-filter="calc" class="filter-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 whitespace-nowrap transition">四、计算题 (3)</button>
+        <button data-filter="judge" class="filter-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 whitespace-nowrap transition">五、判断题 (5)</button>
+        <button data-filter="open" class="filter-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 whitespace-nowrap transition">六、综合思考题 (4)</button>
+      </div>
+
+      <!-- Pre-Start Banner -->
+      <div id="preStartBanner" class="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+        <div class="flex items-start gap-3">
+          <span class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="user-check" class="w-4 h-4"></i>
+          </span>
+          <div>
+            <div class="text-sm font-bold text-slate-900">请先在左侧填写您的姓名，再点击“开始答题”</div>
+            <p class="text-xs text-slate-600 mt-0.5">点击“开始答题”后将立即解锁试卷并启动 30 分钟倒计时；交卷后可查看总分统计与全部正确答案。</p>
+          </div>
+        </div>
+        <button id="bannerStartBtn" type="button" class="shrink-0 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">开始答题</button>
+      </div>
+
+      <!-- Questions Container -->
+      <div id="questionsContainer" class="space-y-4">
+        <!-- Populated by JS -->
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Custom In-Page Modal (Replaces alert/confirm) -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-start gap-3">
+        <div id="modalIconBox" class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+          <i data-lucide="help-circle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="modalTitle" class="text-base font-bold text-slate-900">确认操作</h3>
+          <p id="modalMessage" class="text-sm text-slate-600 mt-1"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="modalCancelBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">取消</button>
+        <button id="modalConfirmBtn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-semibold text-white">确认</button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- End Exam App Wrapper -->
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg flex items-center gap-2 no-print">
+    <i data-lucide="info" class="w-4 h-4 text-blue-400"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 题库数据（严格对齐制造企业成本会计全流程：10单选 + 5多选 + 3计算 + 5判断 + 2综合思考）
+    // =========================================================================
+    const QUESTIONS = [
+      // --- 一、单选题 (10题 × 2分 = 20分) ---
+      {
+        id: 1,
+        type: 'single',
+        typeName: '单选题',
+        score: 2,
+        tag: '核心职责 · 利润影响',
+        dimension: '料工费归集',
+        prompt: '制造企业常说“成本会计一个数字错了，利润全歪”，其最核心的财务逻辑是？',
+        options: [
+          { key: 'A', text: '成本核算错误会直接影响资产负债表货币资金余额' },
+          { key: 'B', text: '产成品成本最终会随销售结转为主营业务成本，直接决定毛利与净利润真实性' },
+          { key: 'C', text: '成本会计负责企业所有增值税专用发票的开具与认证' },
+          { key: 'D', text: '成本错误只影响管理费用，不影响营业成本' }
+        ],
+        answer: 'B',
+        explanation: '制造企业的料、工、费归集后分配至在产品与产成品；产成品售出后结转为营业成本（主营业务成本），直接影响利润表中的营业利润与净利润。'
+      },
+      {
+        id: 2,
+        type: 'single',
+        typeName: '单选题',
+        score: 2,
+        tag: '三大要素 · 制造费用',
+        dimension: '料工费归集',
+        prompt: '在制造企业成本核算中，生产车间的水电费、生产设备折旧费、设备修理费及车间低值易耗品摊销，应先归集到哪个科目？',
+        options: [
+          { key: 'A', text: '直接材料' },
+          { key: 'B', text: '直接人工' },
+          { key: 'C', text: '制造费用' },
+          { key: 'D', text: '管理费用' }
+        ],
+        answer: 'C',
+        explanation: '车间为组织和管理生产发生的间接费用（水电、折旧、修理费、低值易耗品等）统一归集在“制造费用”，期末按工时、产量或机时等标准分配计入产品成本。'
+      },
+      {
+        id: 3,
+        type: 'single',
+        typeName: '单选题',
+        score: 2,
+        tag: '每日工作 · BOM维护',
+        dimension: '日周月流程',
+        prompt: '在每日工作中，若工程部门已变更某产品工艺并调整了BOM物料清单，但成本会计未及时同步维护系统BOM及标准成本，最直接的后果是？',
+        options: [
+          { key: 'A', text: '导致系统标准成本失真，领料与成本差异分析失去参照基准' },
+          { key: 'B', text: '导致企业银行存款账实不符' },
+          { key: 'C', text: '导致车间工人考勤工时无法统计' },
+          { key: 'D', text: '导致销售订单无法开具增值税发票' }
+        ],
+        answer: 'A',
+        explanation: 'BOM是制造企业领料控制和标准成本计算的基础。BOM未及时维护会导致系统自动扣料或标准用量错误，从而使材料用量差异分析失真。'
+      },
+      {
+        id: 4,
+        type: 'single',
+        typeName: '单选题',
+        score: 2,
+        tag: '每日工作 · 领料检查',
+        dimension: '日周月流程',
+        prompt: '成本会计在每日检查“领料单据”时，若发现某生产工单出现频繁的“超额领料单”，最规范的处理动作是？',
+        options: [
+          { key: 'A', text: '直接删除超额领料单，保持标准成本不变' },
+          { key: 'B', text: '核查是否经过车间主管/工艺审批，并追踪超领原因（如来料不良、工艺损耗或BOM偏低）' },
+          { key: 'C', text: '将超额领料全部计入当期销售费用' },
+          { key: 'D', text: '留到年底盘点时一次性做盘亏处理' }
+        ],
+        answer: 'B',
+        explanation: '每日领料单据检查的核心在于“控源头”：确认超领审批手续合规，并协同生产/品质追踪原因，区分是废品损耗还是BOM标准不准。'
+      },
+      {
+        id: 5,
+        type: 'single',
+        typeName: '单选题',
+        score: 2,
+        tag: '每日工作 · 废品处理',
+        dimension: '料工费归集',
+        prompt: '关于生产过程中的“不可修复废品”，在每日/月度成本核算中正确的处理原则是？',
+        options: [
+          { key: 'A', text: '忽略废品数量，全部由合格品默认承担即可，无需单独统计' },
+          { key: 'B', text: '先归集废品已耗用的成本，扣除回收残料价值和责任人赔款后，将净损失计入合格品成本或营业外支出' },
+          { key: 'C', text: '将不可修复废品按原价直接冲减原材料库存' },
+          { key: 'D', text: '将废品损失计入应付职工薪酬' }
+        ],
+        answer: 'B',
+        explanation: '废品/不良品处理需要单独核算废品成本并扣减残值回收与赔款，既能准确反映合格品真实单位成本，也能暴露良品率问题。'
+      },
+      {
+        id: 6,
+        type: 'single',
+        typeName: '单选题',
+        score: 2,
+        tag: '每周动作 · ERP核对',
+        dimension: '日周月流程',
+        prompt: '每周与ERP数据核对时，发现某生产工单“ERP系统已显示完工入库，但系统显示零领料”，最可能的原因是？',
+        options: [
+          { key: 'A', text: '该产品不需要任何原材料即可生产' },
+          { key: 'B', text: '仓库实际已发料但未及时在ERP办理领料出库过账，或领料挂错了工单号' },
+          { key: 'C', text: '本月制造费用尚未分摊' },
+          { key: 'D', text: '财务软件折旧模块尚未计提' }
+        ],
+        answer: 'B',
+        explanation: '“有入库无领料”是典型的单据流转脱节（实物已领但ERP未过账或串工单），每周核对能提前拦截此类异常，避免月末关账卡壳。'
+      },
+      {
+        id: 7,
+        type: 'single',
+        typeName: '单选题',
+        score: 2,
+        tag: '每周动作 · 在产品台账',
+        dimension: '在制品核算',
+        prompt: '每周检查“在产品台账（在制品WIP）”的主要目的是？',
+        options: [
+          { key: 'A', text: '掌握车间未完工工单的物料与工时滞留情况，防止在制品长期挂账或账实脱节' },
+          { key: 'B', text: '计算企业当月应缴纳的企业所得税' },
+          { key: 'C', text: '替代仓库月末的原材料盘点工作' },
+          { key: 'D', text: '核对客户应收账款账龄' }
+        ],
+        answer: 'A',
+        explanation: '在产品台账记录各车间在制工单的投入与产出状态，每周检查可及时清理“假在制”（实际已完工未办入库或已报废未核销的工单）。'
+      },
+      {
+        id: 8,
+        type: 'single',
+        typeName: '单选题',
+        score: 2,
+        tag: '每月重点 · 在产品分摊',
+        dimension: '在制品核算',
+        prompt: '当企业月末在产品数量较多、各月在产品数量变化也较大，且产品成本中直接材料与加工费用占比都较高时，最适合采用哪种分摊方法？',
+        options: [
+          { key: 'A', text: '不计算在产品成本法' },
+          { key: 'B', text: '在产品按固定成本计价法' },
+          { key: 'C', text: '约当产量比例法' },
+          { key: 'D', text: '在产品按所耗直接材料成本计价法' }
+        ],
+        answer: 'C',
+        explanation: '约当产量比例法按在产品完工程度折算为相当于完工产品的数量，适用于月末在产品数量多、变化大且料工费比重均较大的制造企业。'
+      },
+      {
+        id: 9,
+        type: 'single',
+        typeName: '单选题',
+        score: 2,
+        tag: '每月重点 · 成本关账',
+        dimension: '日周月流程',
+        prompt: '制造企业月末“成本核算关账”的正确操作顺序通常是？',
+        options: [
+          { key: 'A', text: '先生成成本报表 → 再盘点在产品 → 最后审核领料单' },
+          { key: 'B', text: '先锁定出入库单据与工时费用归集 → 确认在产品盘点与分摊 → 计算完工成本与差异 → 核对关账并生成报表' },
+          { key: 'C', text: '先关闭ERP总账 → 再补录车间领料单 → 最后计算单位成本' },
+          { key: 'D', text: '顺序无所谓，只要在次月15号前完成即可' }
+        ],
+        answer: 'B',
+        explanation: '成本关账具有严格的前后置依赖：必须先确保前端业务单据（采购入库、领退料、完工入库）、工时及制造费用完整归集，再做在制品分摊与成本卷积计算。'
+      },
+      {
+        id: 10,
+        type: 'single',
+        typeName: '单选题',
+        score: 2,
+        tag: '成本价值 · 差异分析',
+        dimension: '成本差异分析',
+        prompt: '在标准成本差异分析中，“直接材料价格差异”和“直接材料数量差异”的主要责任归属部门通常分别是？',
+        options: [
+          { key: 'A', text: '均为财务部负责' },
+          { key: 'B', text: '价格差异主要由采购部门负责，数量（耗用）差异主要由生产车间负责' },
+          { key: 'C', text: '价格差异主要由生产车间负责，数量差异主要由销售部门负责' },
+          { key: 'D', text: '均为人力资源部负责' }
+        ],
+        answer: 'B',
+        explanation: '采购部门把控采购单价波动（价格差异），生产部门把控领料与单耗控制（数量差异）；明确责任归属是成本会计为管理层提供控制建议的前提。'
+      },
+
+      // --- 二、计算选择题（成本与毛利核算） (5题 × 4分 = 20分) ---
+      {
+        id: 11,
+        type: 'calc_choice',
+        typeName: '计算选择题',
+        score: 4,
+        tag: 'BOM标准成本 · 含损耗材料',
+        dimension: '料工费归集',
+        prompt: '某制造企业生产 2 米 Type-C 数据线，BOM 标准资料如下：镀锡铜丝标准用量 0.100 kg/条，标准损耗率 5%，标准单价 70 元/kg；外被胶料标准用量 0.080 kg/条，标准损耗率 5%，标准单价 15 元/kg；端子及屏蔽五金件 3.20 元/条，包材 0.30 元/条。该产品每条的标准直接材料成本约为？（含损耗用量 = 标准用量 × (1 + 损耗率)）',
+        options: [
+          { key: 'A', text: '11.70 元/条' },
+          { key: 'B', text: '12.11 元/条' },
+          { key: 'C', text: '12.35 元/条' },
+          { key: 'D', text: '11.50 元/条' }
+        ],
+        answer: 'B',
+        explanation: '1) 镀锡铜丝 = 0.100 × (1 + 5%) × 70 = 0.105 × 70 = 7.35 元；\n2) 外被胶料 = 0.080 × (1 + 5%) × 15 = 0.084 × 15 = 1.26 元；\n3) 五金件与包材 = 3.20 + 0.30 = 3.50 元；\n4) 标准直接材料成本合计 = 7.35 + 1.26 + 3.50 = 12.11 元/条。'
+      },
+      {
+        id: 12,
+        type: 'calc_choice',
+        typeName: '计算选择题',
+        score: 4,
+        tag: '工时折算 · 人工与制造费用',
+        dimension: '料工费归集',
+        prompt: '某线材加工工序的标准工时为 3.6 分钟/条，车间标准工资率为 30 元/小时，制造费用标准分摊率为 45 元/小时。则该产品每条的标准直接人工与标准制造费用合计为？',
+        options: [
+          { key: 'A', text: '4.50 元/条' },
+          { key: 'B', text: '2.70 元/条' },
+          { key: 'C', text: '4.20 元/条' },
+          { key: 'D', text: '5.40 元/条' }
+        ],
+        answer: 'A',
+        explanation: '1) 分钟折算小时 = 3.6 ÷ 60 = 0.06 小时/条；\n2) 标准直接人工 = 0.06 × 30 = 1.80 元/条；\n3) 标准制造费用 = 0.06 × 45 = 2.70 元/条；\n4) 两者合计 = 1.80 + 2.70 = 4.50 元/条。'
+      },
+      {
+        id: 13,
+        type: 'calc_choice',
+        typeName: '计算选择题',
+        score: 4,
+        tag: '单位标准成本 · 毛利与毛利率',
+        dimension: '成本差异分析',
+        prompt: '某 2 米 HDMI 2.1 线材经核算，单位标准材料成本为 14.16 元/条，单位标准人工为 1.50 元/条，单位标准制造费用为 2.40 元/条。若该产品不含税售价为 26.00 元/条，则其单位毛利与毛利率分别约为？',
+        options: [
+          { key: 'A', text: '单位毛利 7.94 元，毛利率 43.96%' },
+          { key: 'B', text: '单位毛利 7.94 元，毛利率 30.54%' },
+          { key: 'C', text: '单位毛利 11.84 元，毛利率 45.54%' },
+          { key: 'D', text: '单位毛利 8.06 元，毛利率 31.00%' }
+        ],
+        answer: 'B',
+        explanation: '1) 单位标准成本 = 14.16 + 1.50 + 2.40 = 18.06 元/条；\n2) 单位毛利 = 售价 - 单位成本 = 26.00 - 18.06 = 7.94 元/条；\n3) 毛利率 = 单位毛利 ÷ 售价 = 7.94 ÷ 26.00 ≈ 30.54%（注意：43.96% 是以成本为分母的成本加成率，切勿混淆）。'
+      },
+      {
+        id: 14,
+        type: 'calc_choice',
+        typeName: '计算选择题',
+        score: 4,
+        tag: '目标毛利率 · 报价倒算',
+        dimension: '管理控制建议',
+        prompt: '某注塑件产品单位标准成本（料+工+费）为 15.00 元/件，管理层要求该产品毛利率不得低于 25%。在不考虑其他税费的情况下，该产品不含税最低销售报价应定为多少？',
+        options: [
+          { key: 'A', text: '18.75 元/件' },
+          { key: 'B', text: '19.50 元/件' },
+          { key: 'C', text: '20.00 元/件' },
+          { key: 'D', text: '21.25 元/件' }
+        ],
+        answer: 'C',
+        explanation: '目标售价 = 单位成本 ÷ (1 - 目标毛利率) = 15.00 ÷ (1 - 25%) = 15.00 ÷ 0.75 = 20.00 元/件。若误用 15 × 1.25 = 18.75 元，实际毛利率仅为 20%。'
+      },
+      {
+        id: 15,
+        type: 'calc_choice',
+        typeName: '计算选择题',
+        score: 4,
+        tag: '材料涨价 · 毛利率敏感度',
+        dimension: '成本差异分析',
+        prompt: '某产品原不含税售价 50 元/件，原单位成本 35 元/件（其中铜材成本占 20 元）。本月铜材采购单价上涨 10%，其他成本不变；若保持售价 50 元/件不变，该产品的毛利率将从原来的 30% 下降至？',
+        options: [
+          { key: 'A', text: '20%' },
+          { key: 'B', text: '24%' },
+          { key: 'C', text: '26%' },
+          { key: 'D', text: '28%' }
+        ],
+        answer: 'C',
+        explanation: '1) 铜材涨价后增加成本 = 20 × 10% = 2 元/件；\n2) 新单位成本 = 35 + 2 = 37 元/件；\n3) 新单位毛利 = 50 - 37 = 13 元/件；\n4) 新毛利率 = 13 ÷ 50 = 26%。'
+      },
+
+      // --- 三、多选题 (5题 × 4分 = 20分) ---
+      {
+        id: 16,
+        type: 'multiple',
+        typeName: '多选题',
+        score: 4,
+        tag: '三大要素 · 费用归集',
+        dimension: '料工费归集',
+        prompt: '下列各项支出中，应当归集到制造企业“制造费用”科目进行核算和分配的有？（多选）',
+        options: [
+          { key: 'A', text: '生产车间机器设备的折旧费' },
+          { key: 'B', text: '生产车间发生的水电费、机物料消耗' },
+          { key: 'C', text: '车间管理人员（如车间主任、统计员）的工资及福利费' },
+          { key: 'D', text: '公司总部行政大楼的物业费与总经理薪酬' },
+          { key: 'E', text: '生产车间领用的低值易耗品摊销' }
+        ],
+        answer: ['A', 'B', 'C', 'E'],
+        explanation: 'A、B、C、E均为生产车间为组织和管理生产发生的间接费用，属于制造费用；D属于期间费用中的“管理费用”。'
+      },
+      {
+        id: 17,
+        type: 'multiple',
+        typeName: '多选题',
+        score: 4,
+        tag: '工作节奏 · 每日动作',
+        dimension: '日周月流程',
+        prompt: '结合制造企业成本会计全流程，属于成本会计“每日工作”范畴的有？（多选）',
+        options: [
+          { key: 'A', text: '领料单据检查与异常核实' },
+          { key: 'B', text: '产成品/半成品入库数据跟踪' },
+          { key: 'C', text: '废品/不良品处理与单据核销' },
+          { key: 'D', text: 'BOM及标准成本的日常维护' },
+          { key: 'E', text: '正式出具月度财务报表并完成全公司总账关账' }
+        ],
+        answer: ['A', 'B', 'C', 'D'],
+        explanation: '每日工作聚焦单据与基础数据日清（领料、入库、废品、BOM维护、回答疑问）；月度报表与关账属于“每月重点工作”。'
+      },
+      {
+        id: 18,
+        type: 'multiple',
+        typeName: '多选题',
+        score: 4,
+        tag: '工作节奏 · 每周动作',
+        dimension: '日周月流程',
+        prompt: '成本会计在“每周固定动作”中，通常需要完成哪些核心工作？（多选）',
+        options: [
+          { key: 'A', text: '汇总本周生产工单完成情况' },
+          { key: 'B', text: '检查在产品（在制品）台账' },
+          { key: 'C', text: '将车间手工台账与ERP系统数据进行核对' },
+          { key: 'D', text: '整理本周成本差异并做简要分析' }
+        ],
+        answer: ['A', 'B', 'C', 'D'],
+        explanation: '以上四项均为每周固定动作，通过周度核对与差异简析，避免问题积压到月底。'
+      },
+      {
+        id: 19,
+        type: 'multiple',
+        typeName: '多选题',
+        score: 4,
+        tag: '在制品核算 · 失真原因',
+        dimension: '在制品核算',
+        prompt: '在实务中，哪些操作失误会导致月末“在产品成本”与“产成品成本”严重失真？（多选）',
+        options: [
+          { key: 'A', text: '月末车间已领未用的原材料未办理退库或“假退料”手续' },
+          { key: 'B', text: '月末未组织在产品盘点，直接按账面虚数结转' },
+          { key: 'C', text: '已完工入库的工单在ERP中忘记关闭，仍保留在在制品台账中' },
+          { key: 'D', text: '不同工艺复杂度的产品均按相同的固定单价分摊全部人工与制造费用' }
+        ],
+        answer: ['A', 'B', 'C', 'D'],
+        explanation: 'A会导致当月耗用虚高、B会导致在制与完工划分失真、C会导致在制虚挂、D会导致交叉补贴（高工时产品少摊、低工时产品多摊）。'
+      },
+      {
+        id: 20,
+        type: 'multiple',
+        typeName: '多选题',
+        score: 4,
+        tag: '成本价值 · 降本建议',
+        dimension: '管理控制建议',
+        prompt: '成本会计向管理层提供“成本控制建议”时，以下哪些做法能真正体现成本会计的价值？（多选）',
+        options: [
+          { key: 'A', text: '按产品线追踪材料损耗率与废品损失，定位高损耗工序并提出工艺/操作改进建议' },
+          { key: 'B', text: '结合产能利用率分析固定制造费用的闲置成本，辅助排产与接单定价' },
+          { key: 'C', text: '定期对比标准成本与实际成本差异，推动采购降价或BOM优化' },
+          { key: 'D', text: '为了报表好看，人为调低高成本产品的制造费用分摊比例' }
+        ],
+        answer: ['A', 'B', 'C'],
+        explanation: '成本会计的底线是“把成本算准、把差异分析透，让公司利润真实可信”，D选项属于人为调节成本，违背会计真实性原则。'
+      },
+
+      // --- 四、计算题 (3题 × 10分 = 30分) ---
+      {
+        id: 21,
+        type: 'calc',
+        typeName: '计算题',
+        score: 10,
+        tag: '每月重点 · 约当产量法',
+        dimension: '在制品核算',
+        prompt: '【约当产量法分摊在产品与产成品成本】\n某制造企业本月完工入库产成品 800 件；月末盘点在产品 400 件。直接材料在生产开工时一次性投入，月末在产品的加工程度（完工程度）为 50%。本月归集的全部生产成本为：直接材料 120,000 元，直接人工 60,000 元，制造费用 40,000 元。请计算以下指标：',
+        subQuestions: [
+          { id: 'q21_1', label: '① 月末在产品按加工成本（人工+制造费用）计算的约当产量', unit: '件', answer: 200, tolerance: 0.01 },
+          { id: 'q21_2', label: '② 本月完工产品总成本', unit: '元', answer: 160000, tolerance: 1 },
+          { id: 'q21_3', label: '③ 本月完工产品单位成本', unit: '元/件', answer: 200, tolerance: 0.01 }
+        ],
+        explanation: '1) 直接材料一次投入，故在产品材料约当产量 = 400 件，材料分配率 = 120,000 ÷ (800 + 400) = 100 元/件。\n2) 加工成本（人工60,000 + 制造费用40,000 = 100,000元）：在产品约当产量 = 400 × 50% = 200 件；加工成本分配率 = 100,000 ÷ (800 + 200) = 100 元/件。\n3) 完工产品单位成本 = 100 + 100 = 200 元/件；完工产品总成本 = 800 × 200 = 160,000 元（月末在产品成本 = 400×100 + 200×100 = 60,000 元）。'
+      },
+      {
+        id: 22,
+        type: 'calc',
+        typeName: '计算题',
+        score: 10,
+        tag: '三大要素 · 制造费用分配',
+        dimension: '料工费归集',
+        prompt: '【制造费用按生产工时分配】\n某车间本月共归集制造费用 90,000 元（包含车间水电费、折旧费、修理费及低值易耗品摊销），本月同时生产 A、B 两种产品。统计核对后，A 产品实际耗用生产工时 3,000 小时，B 产品实际耗用生产工时 1,500 小时。请按生产工时比例法计算：',
+        subQuestions: [
+          { id: 'q22_1', label: '① 本月制造费用分配率', unit: '元/小时', answer: 20, tolerance: 0.01 },
+          { id: 'q22_2', label: '② A 产品应分摊的制造费用', unit: '元', answer: 60000, tolerance: 1 },
+          { id: 'q22_3', label: '③ B 产品应分摊的制造费用', unit: '元', answer: 30000, tolerance: 1 }
+        ],
+        explanation: '1) 总生产工时 = 3,000 + 1,500 = 4,500 小时。\n2) 制造费用分配率 = 90,000 ÷ 4,500 = 20 元/小时。\n3) A 产品分摊制造费用 = 3,000 × 20 = 60,000 元；B 产品分摊制造费用 = 1,500 × 20 = 30,000 元。'
+      },
+      {
+        id: 23,
+        type: 'calc',
+        typeName: '计算题',
+        score: 10,
+        tag: '差异分析 · 量差与价差',
+        dimension: '成本差异分析',
+        prompt: '【标准成本材料差异分析】\n某产品 BOM 标准材料单耗为 5 kg/件，材料标准单价为 20 元/kg。本月实际生产完工该产品 1,000 件，实际领用并耗用材料 5,200 kg，本月实际采购单价为 21 元/kg。请计算材料成本差异（注：超支/不利差异填正数，节约/有利差异填负数）：',
+        subQuestions: [
+          { id: 'q23_1', label: '① 直接材料价格差异', unit: '元', answer: 5200, tolerance: 1 },
+          { id: 'q23_2', label: '② 直接材料数量（用量）差异', unit: '元', answer: 4000, tolerance: 1 },
+          { id: 'q23_3', label: '③ 直接材料总差异', unit: '元', answer: 9200, tolerance: 1 }
+        ],
+        explanation: '1) 价格差异 = 实际数量 × (实际单价 - 标准单价) = 5,200 × (21 - 20) = +5,200 元（超支）。\n2) 标准总用量 = 1,000 × 5 = 5,000 kg；数量差异 = (实际数量 - 标准用量) × 标准单价 = (5,200 - 5,000) × 20 = +4,000 元（超支）。\n3) 材料总差异 = 5,200 + 4,000 = +9,200 元（超支），也可验算：实际总成本 5,200×21=109,200 与 标准总成本 5,000×20=100,000 之差为 +9,200 元。'
+      },
+
+      // --- 五、判断题 (5题 × 2分 = 10分) ---
+      {
+        id: 24,
+        type: 'judge',
+        typeName: '判断题',
+        score: 2,
+        tag: '三大要素 · 费用归集',
+        dimension: '料工费归集',
+        prompt: '生产车间发生的车间水电费、设备折旧费以及车间领用的低值易耗品，均应先通过“制造费用”归集，月末再按合理标准分配计入相关产品成本。',
+        answer: true,
+        explanation: '正确。这几类支出均属于车间间接生产费用，无法直接对应单一产品，必须先在“制造费用”归集后再分摊。'
+      },
+      {
+        id: 25,
+        type: 'judge',
+        typeName: '判断题',
+        score: 2,
+        tag: '核心职责 · 利润影响',
+        dimension: '料工费归集',
+        prompt: '只要月末生产的产成品全部销售完毕，成本核算中出现的小额材料漏记或多记就不会影响企业当期利润。',
+        answer: false,
+        explanation: '错误。产成品全部销售意味着当期生产成本全部结转至“主营业务成本”，材料漏记或多记会100%直接扭曲当期利润总额。'
+      },
+      {
+        id: 26,
+        type: 'judge',
+        typeName: '判断题',
+        score: 2,
+        tag: '每日工作 · 过程管控',
+        dimension: '日周月流程',
+        prompt: '每日做好BOM及标准成本维护、领料单据检查以及废品/不良品处理，能够大幅减少月末关账时的账实不符与成本异常波动。',
+        answer: true,
+        explanation: '正确。成本核算“功夫在平时”，日清日结是保证月度关账高效、数据准确的关键。'
+      },
+      {
+        id: 27,
+        type: 'judge',
+        typeName: '判断题',
+        score: 2,
+        tag: '每月重点 · 在产品盘点',
+        dimension: '在制品核算',
+        prompt: '为提高月度关账速度，制造企业可以只在年末进行一次在产品盘点和成本分摊，平时月度核算直接将本月全部料工费计入当月完工产品成本。',
+        answer: false,
+        explanation: '错误。如果车间存在跨月在制品却不做月度盘点与分摊，会导致产量少的月份单位成本畸高、产量多的月份单位成本畸低，月度利润完全失真。'
+      },
+      {
+        id: 28,
+        type: 'judge',
+        typeName: '判断题',
+        score: 2,
+        tag: '每周动作 · ERP核对',
+        dimension: '日周月流程',
+        prompt: '每周汇总生产工单完成情况并与ERP数据核对，有助于提前发现“实物已完工未入库”、“漏领料”或“工单串号”等异常问题。',
+        answer: true,
+        explanation: '正确。每周核对ERP与车间工单台账，是连接每日单据检查与每月关账的关键中间防线。'
+      },
+
+      // --- 六、综合思考题（发散性回答 · 不计入总分，共4题备选） ---
+      {
+        id: 29,
+        type: 'open',
+        typeName: '综合思考题',
+        score: 0,
+        tag: '发散实战 · 成本异动排查',
+        dimension: '管理控制建议',
+        prompt: '【月末成本暴涨排查与跨部门协同】\n月末成本核算关账前，你发现某主力产品的单位成本环比上月突然暴涨 35%，但采购部反馈当月原材料采购价格并没有上涨。结合成本会计“每日、每周、每月”工作流程，你会如何系统排查定位原因？需要与哪些部门协同？如何向管理层汇报并提出改进建议？',
+        rubric: [
+          '1. 料（直接材料）维度：检查领料单据是否存在超领/重复领料、BOM版本是否误改、当月废品/不良品率是否飙升、跨期假退料是否遗漏。',
+          '2. 工（直接人工）维度：核查工时统计是否异常、是否存在新员工效率低下或加班费激增、工单串号导致把其他产品的工时挂入该产品。',
+          '3. 费（制造费用）与产能维度：检查当月该产品或车间整体产量是否大幅下滑（产量下降导致固定折旧/水电等单位固定制造费用分摊暴涨），或是否有大额设备修理费一次性计入。',
+          '4. 在制品与ERP单据维度：核查月末在产品盘点是否漏盘（导致在制成本全部挤入完工产品）、是否存在“有领料但部分完工品未及时办入库”的情况。',
+          '5. 协同与汇报闭环：协同生产、仓储、PMC、品质、工艺工程部核实证据；向管理层汇报时区分“会计核算错误（立即修正）”与“真实经营波动（提出降本/排产/良率改善建议）”，并固化到日/周预警动作中。'
+        ],
+        followUp: '面试官可追问：“如果排查后发现确实是当月订单萎缩导致单位固定制造费用暴涨，在财务报表列报和给老板的经营分析上，你会怎么拆分呈现？”'
+      },
+      {
+        id: 30,
+        type: 'open',
+        typeName: '综合思考题',
+        score: 0,
+        tag: '发散实战 · 体系搭建与降本',
+        dimension: '管理控制建议',
+        prompt: '【从零搭建成本全流程与业财融合】\n假设你入职一家中小型制造企业，目前成本核算仍停留在“纯手工Excel统计、月底才匆忙算账、经常账实不符”的阶段，老板常抱怨“利润看不清，不知道哪个产品真正赚钱”。请你设计一套从“每日—每周—每月”落地的成本会计工作改造方案，并说明如何通过成本差异分析为企业创造实质性的降本增效价值？',
+        rubric: [
+          '1. 基础规范化先行：统一物料编码与BOM准确性（联合工程/生产），规范领料单、退料单、废品单、入库单的签批与流转制度，消除“口头领料”。',
+          '2. 搭建“日/周/月”工作节奏：每日核单与维护BOM/废品；每周核对工单进度、在产品台账及ERP/实物账；每月固定时间节点关账、盘点在制品并出具成本报表。',
+          '3. 引入标准成本与ERP落地：分步从实际成本核算过渡到“标准成本+差异分析”，让系统自动跑出基础数据，解放手工核算时间。',
+          '4. 管理会计价值输出：基于准确的单位成本测算各产品/客户的真实毛利率与边际贡献，识别“赔本赚吆喝”的订单；建立呆滞料预警与废品率KPI联动机制，真正做到“把成本算准、把差异分析透、让利润真实可信”。'
+        ],
+        followUp: '面试官可追问：“在推行领料单据规范和月末在产品盘点时，如果生产车间主任以‘太麻烦、影响生产进度’为由抵触配合，你会如何推动落地？”'
+      },
+      {
+        id: 31,
+        type: 'open',
+        typeName: '综合思考题',
+        score: 0,
+        tag: '备选题型 · 月末结账与ERP对账',
+        dimension: '管理控制建议',
+        prompt: '【备选题1 · 月末结账流程与ERP账实差异处理】\n请设计一套制造企业成本会计月末结账流程，并说明如何确保材料、人工、制造费用、在产品与完工产品成本数据准确。如果发现 ERP 数据与仓库或生产现场数据不一致，你会如何处理？',
+        rubric: [
+          '1. 月末结账标准化流程：关账前单据冻结（采购入库、领退料、完工入库、委外加工）→ 盘点核对（原材料与在制品WIP）→ 费用归集（工资工时分配、折旧水电修理等制造费用归集）→ 成本卷积与在制/完工分摊 → 成本报表与差异分析 → 财务总账核对关账。',
+          '2. 料工费与在制品数据准确性保障：材料抓BOM与领退料/假退料；人工抓考勤与工单报工工时核对；制造费用抓归集口径与合理分摊基准；在制品抓月末实地盘点与约当完工进度确认。',
+          '3. ERP与仓库/现场数据不一致的处理步骤：先暂停该料号/工单成本结转并锁定差异范围 → 追溯单据流（查漏过账、串工单、多领未退、盘盈盘亏、BOM版本未更新）→ 联合仓库与车间现场复盘实物 → 按审批流程补录/红冲单据并留存异常台账 → 建立周度核对与单据日清机制防止复发。'
+        ],
+        followUp: '面试官可追问：“如果月底关账期限只剩半天，但某个关键车间的在制品盘点表还没交上来，或者ERP负库存还没消掉，你会如何做应急决策？”'
+      },
+      {
+        id: 32,
+        type: 'open',
+        typeName: '综合思考题',
+        score: 0,
+        tag: '备选题型 · 成本上升18%差异闭环',
+        dimension: '管理控制建议',
+        prompt: '【备选题2 · 单位成本上升18%差异分析与改善闭环】\n某产品本月单位成本较上月上升 18%，同期产量下降、废品率上升。假设你是负责该产品的成本会计，请说明你会如何开展差异分析，并提出改善建议。请尽量从数据核对、材料/人工/制造费用拆分、生产现场因素、责任部门协同和改善闭环等方面展开。',
+        rubric: [
+          '1. 数据核对前置：先排除会计核算本身错误（如BOM变更、工单错挂、跨期费用一次性计入、在制品漏盘或未做假退料），确认18%上升为真实经营波动。',
+          '2. 料/工/费结构化拆分：计算材料量差与价差（废品率上升导致单耗增加）、人工效率差异（产量下降与返工导致单位工时上升）、制造费用能量/闲置差异（产量下降导致固定折旧等单位固定制造费用分摊暴涨）。',
+          '3. 生产现场因素深挖：结合废品率上升排查来料批次品质、设备稳定性、新员工操作熟练度、换线频繁导致的开机损耗等。',
+          '4. 责任部门协同：采购（来料品质与供应商索赔）、品质与工艺（良率改善与标准损耗校准）、生产与PMC（优化排产批量减少换线、控制废品）、设备部（预防性维护）。',
+          '5. 改善闭环机制：输出《成本异动专项分析报告》明确量化改善目标与责任人 → 纳入周度跟踪看板 → 复盘次月单位成本与废品率回落情况，更新标准成本。'
+        ],
+        followUp: '面试官可追问：“在产量下降导致单位固定制造费用上升的情况下，如果是业务部门要求降价接新单来摊薄固定费用，你如何测算最低保本接单价？”'
+      }
+    ];
+
+    // =========================================================================
+    // 2. 应用状态管理
+    // =========================================================================
+
+    const EXTRA_BANKS = {
+      bank2: { id: 'bank2', name: '题库 B · 电子线材与装配制造卷', desc: '聚焦线材BOM损耗、装配工时、约当产量与价量差', questions: [{"id": 1, "type": "single", "typeName": "单选题", "score": 2, "tag": "核心职责 · 利润影响", "dimension": "料工费归集", "prompt": "在电子线材与装配制造成本核算中，若当月漏记一批已耗用的镀锡铜丝领料成本，对当期财务报表最直接的影响是？", "options": [{"key": "A", "text": "当期营业成本偏低，账面利润虚增，同时存货账面余额虚高"}, {"key": "B", "text": "当期营业成本偏高，账面利润虚减"}, {"key": "C", "text": "仅影响现金流量表，不影响利润表"}, {"key": "D", "text": "仅影响应付账款，不影响存货与利润"}], "answer": "A", "explanation": "漏记镀锡铜丝领用会导致原材料账面虚高、在产品/产成品及主营业务成本偏低，从而使当期利润虚增。"}, {"id": 2, "type": "single", "typeName": "单选题", "score": 2, "tag": "三大要素 · 制造费用", "dimension": "料工费归集", "prompt": "电子线材与装配制造车间发生的机器设备日常折旧、车间照明动力水电费及机物料消耗，在归集时应先计入哪个科目？", "options": [{"key": "A", "text": "直接材料"}, {"key": "B", "text": "直接人工"}, {"key": "C", "text": "制造费用"}, {"key": "D", "text": "销售费用"}], "answer": "C", "explanation": "车间间接生产费用（折旧、水电、机物料、车间管理人员薪酬等）均先归集至“制造费用”，期末再按工时或机时分配。"}, {"id": 3, "type": "single", "typeName": "单选题", "score": 2, "tag": "每日工作 · BOM维护", "dimension": "日周月流程", "prompt": "每日工作中，若工艺部对Fast-Charge Type-C 数据线进行了物料替代升级但未通知财务更新BOM，最容易引发什么问题？", "options": [{"key": "A", "text": "系统按旧BOM发料或倒冲扣料，造成账实不符与材料差异失真"}, {"key": "B", "text": "导致员工社保基数计算错误"}, {"key": "C", "text": "导致银行存款日记账无法对平"}, {"key": "D", "text": "导致客户开票税率自动变更"}], "answer": "A", "explanation": "BOM准确性是每日维护的核心，BOM版本滞后会直接导致系统扣料错误、库存账实不符以及标准成本失效。"}, {"id": 4, "type": "single", "typeName": "单选题", "score": 2, "tag": "每日工作 · 领料单据", "dimension": "日周月流程", "prompt": "成本会计每日审核车间镀锡铜丝领料单时，发现某工单存在未注明原因的补料/超领单，正确的做法是？", "options": [{"key": "A", "text": "先放行记账，年底再统一核查"}, {"key": "B", "text": "要求补齐审批并核实超领原因（不良报废、损耗偏高或BOM定额偏差）"}, {"key": "C", "text": "直接将超领部分计入管理费用"}, {"key": "D", "text": "将超领单撕毁，按标准用量记账"}], "answer": "B", "explanation": "每日领料单据检查要求审批合规、原因可追溯，才能在源头控制异常损耗。"}, {"id": 5, "type": "single", "typeName": "单选题", "score": 2, "tag": "每日工作 · 废品处理", "dimension": "料工费归集", "prompt": "电子线材与装配制造生产中产生的PVC胶料废料或边角废料，若可对外变卖回收残值，财务上应如何冲减成本？", "options": [{"key": "A", "text": "按回收残值冲减对应产品或车间的材料/废品损失成本"}, {"key": "B", "text": "全部计入营业外收入，与生产成本无关"}, {"key": "C", "text": "直接冲减车间工人基本工资"}, {"key": "D", "text": "计入资本公积"}], "answer": "A", "explanation": "废料/残值回收应冲减相应废品损失或生产成本，确保合格品单位成本真实准确。"}, {"id": 6, "type": "single", "typeName": "单选题", "score": 2, "tag": "每周动作 · ERP核对", "dimension": "日周月流程", "prompt": "每周与ERP数据核对时，发现某工单在ERP中已显示“领料100%完成”，但车间反馈该工单尚未开工，最可能的原因是？", "options": [{"key": "A", "text": "仓库发料时串了工单号，或提前过账但实物未出库"}, {"key": "B", "text": "车间水电费尚未分摊"}, {"key": "C", "text": "折旧年限设置错误"}, {"key": "D", "text": "产品销售单价录入偏低"}], "answer": "A", "explanation": "每周核对工单与ERP数据能及时发现“串工单”或“提前过账”等单据流转错误。"}, {"id": 7, "type": "single", "typeName": "单选题", "score": 2, "tag": "每周动作 · 在产品台账", "dimension": "在制品核算", "prompt": "每周检查“在产品台账”时，对于已经连续两个月没有任何报工和入库记录的在制工单，成本会计应？", "options": [{"key": "A", "text": "联合PMC与车间核实是否已完工未入库、已报废未核销或项目暂停"}, {"key": "B", "text": "不做任何处理，继续无限期挂账"}, {"key": "C", "text": "直接将其余额转入主营业务成本"}, {"key": "D", "text": "将其转入固定资产科目"}], "answer": "A", "explanation": "长期挂账的“僵尸工单”往往隐藏着未入库成品或未核销废品，每周清理可防止在制品虚高。"}, {"id": 8, "type": "single", "typeName": "单选题", "score": 2, "tag": "每月重点 · 在产品分摊", "dimension": "在制品核算", "prompt": "若Fast-Charge Type-C 数据线的原材料在生产开始时一次性投入，月末在产品加工程度为40%，则在采用约当产量法计算“直接材料”分配率时，月末在产品的完工程度应按多少计算？", "options": [{"key": "A", "text": "40%"}, {"key": "B", "text": "50%"}, {"key": "C", "text": "100%"}, {"key": "D", "text": "0%"}], "answer": "C", "explanation": "开工时一次性投入的直接材料，每件在产品所含材料与完工产品相同，故材料约当投料率按100%计算；40%仅用于人工和制造费用。"}, {"id": 9, "type": "single", "typeName": "单选题", "score": 2, "tag": "每月重点 · 成本关账", "dimension": "日周月流程", "prompt": "月末成本核算关账前，仓库必须完成“假退料”手续，其财务目的是？", "options": [{"key": "A", "text": "将车间已领用但月末尚未投入生产的余料从本月耗用中剔除，确保当月耗用真实"}, {"key": "B", "text": "减少仓库盘点工作量"}, {"key": "C", "text": "虚增当月采购入库金额"}, {"key": "D", "text": "避免缴纳当月增值税"}], "answer": "A", "explanation": "假退料（月底红字退库、下月初蓝字领出）能避免“以领代耗”导致的当月成本虚高。"}, {"id": 10, "type": "single", "typeName": "单选题", "score": 2, "tag": "成本价值 · 差异分析", "dimension": "成本差异分析", "prompt": "某月材料总差异为不利差异（超支）20,000元，经拆分发现价格差异为节约5,000元，数量差异为超支25,000元。管理层首先应重点问责或协同改进的部门是？", "options": [{"key": "A", "text": "生产车间与工艺部门（重点排查单耗超标、废品率或BOM定额问题）"}, {"key": "B", "text": "采购部门（重点排查单价上涨）"}, {"key": "C", "text": "行政人事部"}, {"key": "D", "text": "市场推广部"}], "answer": "A", "explanation": "价格差异为有利（节约），说明采购单价控制良好；超支全部来自数量差异，应重点排查生产损耗、废品及BOM准确性。"}, {"id": 11, "type": "calc_choice", "typeName": "计算选择题", "score": 4, "tag": "BOM标准成本 · 含损耗", "dimension": "料工费归集", "prompt": "某快充数据线BOM标准如下：铜丝标准用量 0.150 kg/条，损耗率 4%，单价 60 元/kg；胶料标准用量 0.050 kg/条，损耗率 6%，单价 20 元/kg；端子五金 2.80 元/条，包材 0.28 元/条。该产品每条标准直接材料成本为？", "options": [{"key": "A", "text": "13.08 元/条"}, {"key": "B", "text": "13.50 元/条"}, {"key": "C", "text": "13.86 元/条"}, {"key": "D", "text": "12.90 元/条"}], "answer": "B", "explanation": "铜丝=0.150×1.04×60=9.36元；胶料=0.050×1.06×20=1.06元；五金+包材=2.80+0.28=3.08元；合计=9.36+1.06+3.08=13.50元/条。"}, {"id": 12, "type": "calc_choice", "typeName": "计算选择题", "score": 4, "tag": "工时折算 · 人工与制造费用", "dimension": "料工费归集", "prompt": "某装配线标准工时为 4.5 分钟/条，标准工资率 32 元/小时，制造费用分摊率 48 元/小时。则每条产品的标准人工与制造费用合计为？", "options": [{"key": "A", "text": "6.00 元/条"}, {"key": "B", "text": "5.40 元/条"}, {"key": "C", "text": "6.40 元/条"}, {"key": "D", "text": "4.80 元/条"}], "answer": "A", "explanation": "4.5分钟 = 0.075小时；人工+制造费用 = 0.075 × (32 + 48) = 0.075 × 80 = 6.00元/条。"}, {"id": 13, "type": "calc_choice", "typeName": "计算选择题", "score": 4, "tag": "单位成本 · 毛利率", "dimension": "成本差异分析", "prompt": "某数据线单位标准材料 13.50 元、人工 2.40 元、制造费用 3.60 元。若不含税售价为 25.00 元/条，则单位毛利与毛利率分别为？", "options": [{"key": "A", "text": "单位毛利 5.50 元，毛利率 28.21%"}, {"key": "B", "text": "单位毛利 5.50 元，毛利率 22.00%"}, {"key": "C", "text": "单位毛利 6.50 元，毛利率 26.00%"}, {"key": "D", "text": "单位毛利 5.00 元，毛利率 20.00%"}], "answer": "B", "explanation": "单位成本=13.50+2.40+3.60=19.50元；单位毛利=25.00-19.50=5.50元；毛利率=5.50÷25.00=22.00%。"}, {"id": 14, "type": "calc_choice", "typeName": "计算选择题", "score": 4, "tag": "目标毛利率 · 报价倒算", "dimension": "管理控制建议", "prompt": "某电子转接头单位标准成本为 24.00 元/个，公司要求最低毛利率为 20%。不含税最低销售报价应为？", "options": [{"key": "A", "text": "28.80 元/个"}, {"key": "B", "text": "29.50 元/个"}, {"key": "C", "text": "30.00 元/个"}, {"key": "D", "text": "32.00 元/个"}], "answer": "C", "explanation": "最低报价 = 24.00 ÷ (1 - 20%) = 24.00 ÷ 0.80 = 30.00元/个。"}, {"id": 15, "type": "calc_choice", "typeName": "计算选择题", "score": 4, "tag": "材料涨价 · 毛利敏感度", "dimension": "成本差异分析", "prompt": "某线材售价 40 元/条，原单位成本 28 元/条（其中铜材占 16 元）。本月铜价上涨 12.5%，其他成本与售价不变，则新毛利率为？", "options": [{"key": "A", "text": "25.0%"}, {"key": "B", "text": "27.5%"}, {"key": "C", "text": "22.5%"}, {"key": "D", "text": "30.0%"}], "answer": "A", "explanation": "铜材涨价增加=16×12.5%=2元；新成本=30元；新毛利=40-30=10元；新毛利率=10÷40=25.0%。"}, {"id": 16, "type": "multiple", "typeName": "多选题", "score": 4, "tag": "三大要素 · 成本归集", "dimension": "料工费归集", "prompt": "在电子线材与装配制造中，下列哪些项目属于“直接人工”或“制造费用”的核算范畴？（多选）", "options": [{"key": "A", "text": "一线生产操作工人的计件工资与加班费"}, {"key": "B", "text": "生产车间设备的折旧费与维护修理费"}, {"key": "C", "text": "车间动力水电费及低值易耗品摊销"}, {"key": "D", "text": "销售团队的差旅费与广告宣传费"}], "answer": ["A", "B", "C"], "explanation": "A属于直接人工，B和C属于制造费用；D属于期间费用中的销售费用。"}, {"id": 17, "type": "multiple", "typeName": "多选题", "score": 4, "tag": "每日工作 · 全流程", "dimension": "日周月流程", "prompt": "按照成本会计“每日工作”清单，以下属于每日例行动作的有？（多选）", "options": [{"key": "A", "text": "检查车间领料、退料单据"}, {"key": "B", "text": "跟踪半成品及产成品入库数据"}, {"key": "C", "text": "处理当日废品/不良品单据并核对损耗"}, {"key": "D", "text": "维护BOM变更与标准成本资料"}, {"key": "E", "text": "出具年度审计报告"}], "answer": ["A", "B", "C", "D"], "explanation": "A、B、C、D均为成本会计每日工作核心动作。"}, {"id": 18, "type": "multiple", "typeName": "多选题", "score": 4, "tag": "每周动作 · 核对分析", "dimension": "日周月流程", "prompt": "每周固定动作中，成本会计通过哪些手段实现“提前排雷”？（多选）", "options": [{"key": "A", "text": "汇总本周生产工单完成情况"}, {"key": "B", "text": "检查在产品台账，清理异常在制工单"}, {"key": "C", "text": "与ERP系统数据进行账实/账账核对"}, {"key": "D", "text": "整理本周成本差异并做简要分析"}], "answer": ["A", "B", "C", "D"], "explanation": "以上四项构成每周固定动作闭环，防止问题积压到月末关账。"}, {"id": 19, "type": "multiple", "typeName": "多选题", "score": 4, "tag": "在制品核算 · 盘点控制", "dimension": "在制品核算", "prompt": "月末组织“在产品盘点与分摊”时，为确保数据准确，应当注意哪些关键点？（多选）", "options": [{"key": "A", "text": "盘点前锁定车间收发单据截止时点（Cut-off）"}, {"key": "B", "text": "现场核实各工序在制品的实际完工程度与投料状态"}, {"key": "C", "text": "区分良品在制与待报废不良品，避免不良品混入正常在制分摊"}, {"key": "D", "text": "为图省事，直接按上月在制品金额抄录作为本月期末数"}], "answer": ["A", "B", "C"], "explanation": "A、B、C均是保障在制品盘点与分摊真实性的关键控制点；D会导致成本严重失真。"}, {"id": 20, "type": "multiple", "typeName": "多选题", "score": 4, "tag": "成本价值 · 决策支持", "dimension": "管理控制建议", "prompt": "成本会计向管理层输出成本分析报告时，哪些建议具备实质性业务价值？（多选）", "options": [{"key": "A", "text": "识别高损耗工序并量化改善后的预计降本金额"}, {"key": "B", "text": "基于标准成本与边际贡献，提示低毛利甚至负毛利产品的调价或接单底线"}, {"key": "C", "text": "分析固定制造费用闲置成本，建议优化排产批量"}, {"key": "D", "text": "只罗列财务科目余额，不做任何业务原因解释"}], "answer": ["A", "B", "C"], "explanation": "优秀的成本会计不仅算准成本，更要透彻分析差异原因并给出可落地的管理控制建议。"}, {"id": 21, "type": "calc", "typeName": "计算题", "score": 10, "tag": "每月重点 · 约当产量法", "dimension": "在制品核算", "prompt": "【约当产量法】本月完工入库数据线 1,000 条；月末在产品 500 条，直接材料开工时一次投入，加工程度 40%。本月归集直接材料 150,000 元，人工与制造费用合计 120,000 元。请计算：", "subQuestions": [{"id": "q21_1", "label": "① 月末在产品加工成本约当产量", "unit": "条", "answer": 200, "tolerance": 0.01}, {"id": "q21_2", "label": "② 本月完工产品总成本", "unit": "元", "answer": 200000, "tolerance": 1}, {"id": "q21_3", "label": "③ 本月完工产品单位成本", "unit": "元/条", "answer": 200, "tolerance": 0.01}], "explanation": "1) 加工约当产量=500×40%=200条；2) 材料分配率=150,000÷(1,000+500)=100元/条；加工分配率=120,000÷(1,000+200)=100元/条；3) 完工单位成本=200元/条，完工总成本=1,000×200=200,000元。"}, {"id": 22, "type": "calc", "typeName": "计算题", "score": 10, "tag": "三大要素 · 制造费用分配", "dimension": "料工费归集", "prompt": "【制造费用分配】装配车间本月制造费用总额 120,000 元，生产甲、乙两款线材。甲产品实际工时 4,000 小时，乙产品实际工时 2,000 小时。请计算：", "subQuestions": [{"id": "q22_1", "label": "① 制造费用分配率", "unit": "元/小时", "answer": 20, "tolerance": 0.01}, {"id": "q22_2", "label": "② 甲产品应分摊制造费用", "unit": "元", "answer": 80000, "tolerance": 1}, {"id": "q22_3", "label": "③ 乙产品应分摊制造费用", "unit": "元", "answer": 40000, "tolerance": 1}], "explanation": "分配率=120,000÷(4,000+2,000)=20元/小时；甲=4,000×20=80,000元；乙=2,000×20=40,000元。"}, {"id": 23, "type": "calc", "typeName": "计算题", "score": 10, "tag": "差异分析 · 价差与量差", "dimension": "成本差异分析", "prompt": "【材料差异分析】某产品标准单耗 4 kg/件，标准单价 25 元/kg。本月实际生产 1,200 件，实际耗用 5,000 kg，实际单价 24 元/kg。请计算（超支填正数，节约填负数）：", "subQuestions": [{"id": "q23_1", "label": "① 材料价格差异", "unit": "元", "answer": -5000, "tolerance": 1}, {"id": "q23_2", "label": "② 材料数量差异", "unit": "元", "answer": 5000, "tolerance": 1}, {"id": "q23_3", "label": "③ 材料总差异", "unit": "元", "answer": 0, "tolerance": 1}], "explanation": "价格差异=5,000×(24-25)=-5,000元（节约）；标准用量=1,200×4=4,800kg，数量差异=(5,000-4,800)×25=+5,000元（超支）；总差异=-5,000+5,000=0元。"}, {"id": 24, "type": "judge", "typeName": "判断题", "score": 2, "tag": "核心职责 · 料工费", "dimension": "料工费归集", "prompt": "制造企业在归集Fast-Charge Type-C 数据线的成本时，直接材料和直接人工通常可以直接计入对应产品，而制造费用往往需要先归集再按一定基准分摊。", "answer": true, "explanation": "正确。直接料工可直接归属工单/产品，制造费用属于间接费用需先归集后分摊。"}, {"id": 25, "type": "judge", "typeName": "判断题", "score": 2, "tag": "每日工作 · 疑问解答", "dimension": "日周月流程", "prompt": "回答业务、采购或生产部门关于产品标准成本、报价毛利及领料差异的疑问，也是成本会计每日工作的重要组成部分。", "answer": true, "explanation": "正确。每日工作包含回答成本相关疑问，是业财协同的日常体现。"}, {"id": 26, "type": "judge", "typeName": "判断题", "score": 2, "tag": "成本核算 · 账实核对", "dimension": "日周月流程", "prompt": "只要ERP系统跑出的月度成本报表借贷平衡，就说明企业产品成本绝对准确，无需再与仓库或车间台账核对。", "answer": false, "explanation": "错误。借贷平衡只能保证账面逻辑自洽，若前端存在漏领料、串工单或假退料未做，依然会出现“账平实不符”和利润失真。"}, {"id": 27, "type": "judge", "typeName": "判断题", "score": 2, "tag": "在制品 · 约当产量", "dimension": "在制品核算", "prompt": "如果某产品直接材料在开工时一次性投入，那么月末计算直接材料分配率时，在产品应按100%的投料程度计入约当产量，而不能乘以加工程度。", "answer": true, "explanation": "正确。一次投料模式下，在产品所耗材料与完工产品一致（100%），只有人工和制造费用才按加工程度折算约当产量。"}, {"id": 28, "type": "judge", "typeName": "判断题", "score": 2, "tag": "成本价值 · 利润真实", "dimension": "管理控制建议", "prompt": "把成本算准、把差异分析透，是让制造企业利润表真实可信、支撑管理层科学决策的基础。", "answer": true, "explanation": "正确。这也是成本会计的核心价值所在。"}, {"id": 29, "type": "open", "typeName": "综合思考题", "score": 0, "tag": "发散实战 · 成本异动排查", "dimension": "管理控制建议", "prompt": "【电子线材与装配制造 · 成本暴涨排查】\\n月末关账前，你发现主力产品“Fast-Charge Type-C 数据线”的单位成本环比暴涨，但采购单价并未上涨。结合“每日、每周、每月”成本工作流程，你会如何从料、工、费、在制品和ERP单据五个维度排查定位？如何与跨部门协同解决？", "rubric": ["1. 料：查超领、BOM变更、废品率飙升、假退料遗漏。", "2. 工：查工时统计异常、加班或返工工时激增、工单串号。", "3. 费：查产量下滑导致的单位固定制造费用分摊暴涨、大额修理费一次性计入。", "4. 在制品与ERP：查月末在制品漏盘、已完工未入库工单滞留。", "5. 协同与闭环：联合生产/仓储/PMC/品质核实，区分核算错误与经营波动并建立日周预警。"], "followUp": "面试官可追问：“如果确实是废品率上升导致的成本暴涨，你会建议公司从哪个环节切入考核？”"}, {"id": 30, "type": "open", "typeName": "综合思考题", "score": 0, "tag": "发散实战 · 体系搭建", "dimension": "管理控制建议", "prompt": "【电子线材与装配制造 · 从手工到规范化】\\n若你接手一家电子线材与装配制造企业，目前仍靠纯手工Excel月底算账、经常账实不符，管理层看不清各产品真实利润。请你设计一套从“日—周—月”落地的成本核算改造方案，并说明如何通过差异分析创造降本价值？", "rubric": ["1. 基础规范：统一物料编码与BOM准确性，规范领退料、废品及入库单据流转。", "2. 日周月节奏：每日核单与BOM维护；每周核对工单与ERP台账；每月固定节点盘点分摊并关账。", "3. 标准成本与ERP落地：逐步建立标准成本体系，实现差异自动暴露。", "4. 价值输出：测算产品真实毛利与边际贡献，推动采购降价、工艺降耗与呆滞料清理。"], "followUp": "面试官可追问：“推动车间规范领料和月末盘点遇到阻力时，你有什么落地技巧？”"}, {"id": 31, "type": "open", "typeName": "综合思考题", "score": 0, "tag": "备选题型 · 月末结账与ERP对账", "dimension": "管理控制建议", "prompt": "【备选题1 · 月末结账流程与ERP账实差异处理】\\n请设计一套制造企业成本会计月末结账流程，并说明如何确保材料、人工、制造费用、在产品与完工产品成本数据准确。如果发现 ERP 数据与仓库或生产现场数据不一致，你会如何处理？", "rubric": ["1. 月末结账标准化流程：单据冻结 → 盘点核对 → 费用归集 → 成本卷积与分摊 → 报表与差异分析 → 总账关账。", "2. 数据准确性保障：材料抓BOM与假退料、人工抓考勤与报工、制造费用抓口径与分摊基准、在制品抓盘点与完工程度。", "3. 账实差异处理：锁定差异范围 → 追溯单据流 → 现场复盘实物 → 合规补录/红冲 → 建立周核对防复发机制。"], "followUp": "面试官可追问：“关账期限只剩半天但ERP负库存未消除，你会如何应急处理？”"}, {"id": 32, "type": "open", "typeName": "综合思考题", "score": 0, "tag": "备选题型 · 成本上升18%差异闭环", "dimension": "管理控制建议", "prompt": "【备选题2 · 单位成本上升18%差异分析与改善闭环】\\n某产品本月单位成本较上月上升 18%，同期产量下降、废品率上升。假设你是负责该产品的成本会计，请说明你会如何开展差异分析，并提出改善建议。请尽量从数据核对、材料/人工/制造费用拆分、生产现场因素、责任部门协同和改善闭环等方面展开。", "rubric": ["1. 数据核对前置：排除BOM误改、串工单、漏盘在制品等核算失真。", "2. 料工费拆分：材料量差/价差（废品推高单耗）、人工效率差异、固定制造费用产能闲置差异。", "3. 现场因素：来料品质、设备稳定性、换线频次、新员工熟练度。", "4. 跨部门协同与闭环：采购/品质/生产/PMC协同改善，输出专项报告并纳入周度看板跟踪。"], "followUp": "面试官可追问：“产量下降推高单位固定费用时，如何测算降价接新单的保本底线？”"}] },
+      bank3: { id: 'bank3', name: '题库 C · 机械加工与五金制造卷', desc: '聚焦机加工时分摊、金属废料残值、CNC成本与毛利', questions: [{"id": 1, "type": "single", "typeName": "单选题", "score": 2, "tag": "核心职责 · 利润影响", "dimension": "料工费归集", "prompt": "在机械加工与五金制造成本核算中，若当月漏记一批已耗用的合金铝棒领料成本，对当期财务报表最直接的影响是？", "options": [{"key": "A", "text": "当期营业成本偏低，账面利润虚增，同时存货账面余额虚高"}, {"key": "B", "text": "当期营业成本偏高，账面利润虚减"}, {"key": "C", "text": "仅影响现金流量表，不影响利润表"}, {"key": "D", "text": "仅影响应付账款，不影响存货与利润"}], "answer": "A", "explanation": "漏记合金铝棒领用会导致原材料账面虚高、在产品/产成品及主营业务成本偏低，从而使当期利润虚增。"}, {"id": 2, "type": "single", "typeName": "单选题", "score": 2, "tag": "三大要素 · 制造费用", "dimension": "料工费归集", "prompt": "机械加工与五金制造车间发生的机器设备日常折旧、车间照明动力水电费及机物料消耗，在归集时应先计入哪个科目？", "options": [{"key": "A", "text": "直接材料"}, {"key": "B", "text": "直接人工"}, {"key": "C", "text": "制造费用"}, {"key": "D", "text": "销售费用"}], "answer": "C", "explanation": "车间间接生产费用（折旧、水电、机物料、车间管理人员薪酬等）均先归集至“制造费用”，期末再按工时或机时分配。"}, {"id": 3, "type": "single", "typeName": "单选题", "score": 2, "tag": "每日工作 · BOM维护", "dimension": "日周月流程", "prompt": "每日工作中，若工艺部对CNC精密铝合金法兰进行了物料替代升级但未通知财务更新BOM，最容易引发什么问题？", "options": [{"key": "A", "text": "系统按旧BOM发料或倒冲扣料，造成账实不符与材料差异失真"}, {"key": "B", "text": "导致员工社保基数计算错误"}, {"key": "C", "text": "导致银行存款日记账无法对平"}, {"key": "D", "text": "导致客户开票税率自动变更"}], "answer": "A", "explanation": "BOM准确性是每日维护的核心，BOM版本滞后会直接导致系统扣料错误、库存账实不符以及标准成本失效。"}, {"id": 4, "type": "single", "typeName": "单选题", "score": 2, "tag": "每日工作 · 领料单据", "dimension": "日周月流程", "prompt": "成本会计每日审核车间合金铝棒领料单时，发现某工单存在未注明原因的补料/超领单，正确的做法是？", "options": [{"key": "A", "text": "先放行记账，年底再统一核查"}, {"key": "B", "text": "要求补齐审批并核实超领原因（不良报废、损耗偏高或BOM定额偏差）"}, {"key": "C", "text": "直接将超领部分计入管理费用"}, {"key": "D", "text": "将超领单撕毁，按标准用量记账"}], "answer": "B", "explanation": "每日领料单据检查要求审批合规、原因可追溯，才能在源头控制异常损耗。"}, {"id": 5, "type": "single", "typeName": "单选题", "score": 2, "tag": "每日工作 · 废品处理", "dimension": "料工费归集", "prompt": "机械加工与五金制造生产中产生的切屑金属废料或边角废料，若可对外变卖回收残值，财务上应如何冲减成本？", "options": [{"key": "A", "text": "按回收残值冲减对应产品或车间的材料/废品损失成本"}, {"key": "B", "text": "全部计入营业外收入，与生产成本无关"}, {"key": "C", "text": "直接冲减车间工人基本工资"}, {"key": "D", "text": "计入资本公积"}], "answer": "A", "explanation": "废料/残值回收应冲减相应废品损失或生产成本，确保合格品单位成本真实准确。"}, {"id": 6, "type": "single", "typeName": "单选题", "score": 2, "tag": "每周动作 · ERP核对", "dimension": "日周月流程", "prompt": "每周与ERP数据核对时，发现某工单在ERP中已显示“领料100%完成”，但车间反馈该工单尚未开工，最可能的原因是？", "options": [{"key": "A", "text": "仓库发料时串了工单号，或提前过账但实物未出库"}, {"key": "B", "text": "车间水电费尚未分摊"}, {"key": "C", "text": "折旧年限设置错误"}, {"key": "D", "text": "产品销售单价录入偏低"}], "answer": "A", "explanation": "每周核对工单与ERP数据能及时发现“串工单”或“提前过账”等单据流转错误。"}, {"id": 7, "type": "single", "typeName": "单选题", "score": 2, "tag": "每周动作 · 在产品台账", "dimension": "在制品核算", "prompt": "每周检查“在产品台账”时，对于已经连续两个月没有任何报工和入库记录的在制工单，成本会计应？", "options": [{"key": "A", "text": "联合PMC与车间核实是否已完工未入库、已报废未核销或项目暂停"}, {"key": "B", "text": "不做任何处理，继续无限期挂账"}, {"key": "C", "text": "直接将其余额转入主营业务成本"}, {"key": "D", "text": "将其转入固定资产科目"}], "answer": "A", "explanation": "长期挂账的“僵尸工单”往往隐藏着未入库成品或未核销废品，每周清理可防止在制品虚高。"}, {"id": 8, "type": "single", "typeName": "单选题", "score": 2, "tag": "每月重点 · 在产品分摊", "dimension": "在制品核算", "prompt": "若CNC精密铝合金法兰的原材料在生产开始时一次性投入，月末在产品加工程度为40%，则在采用约当产量法计算“直接材料”分配率时，月末在产品的完工程度应按多少计算？", "options": [{"key": "A", "text": "40%"}, {"key": "B", "text": "50%"}, {"key": "C", "text": "100%"}, {"key": "D", "text": "0%"}], "answer": "C", "explanation": "开工时一次性投入的直接材料，每件在产品所含材料与完工产品相同，故材料约当投料率按100%计算；40%仅用于人工和制造费用。"}, {"id": 9, "type": "single", "typeName": "单选题", "score": 2, "tag": "每月重点 · 成本关账", "dimension": "日周月流程", "prompt": "月末成本核算关账前，仓库必须完成“假退料”手续，其财务目的是？", "options": [{"key": "A", "text": "将车间已领用但月末尚未投入生产的余料从本月耗用中剔除，确保当月耗用真实"}, {"key": "B", "text": "减少仓库盘点工作量"}, {"key": "C", "text": "虚增当月采购入库金额"}, {"key": "D", "text": "避免缴纳当月增值税"}], "answer": "A", "explanation": "假退料（月底红字退库、下月初蓝字领出）能避免“以领代耗”导致的当月成本虚高。"}, {"id": 10, "type": "single", "typeName": "单选题", "score": 2, "tag": "成本价值 · 差异分析", "dimension": "成本差异分析", "prompt": "某月材料总差异为不利差异（超支）20,000元，经拆分发现价格差异为节约5,000元，数量差异为超支25,000元。管理层首先应重点问责或协同改进的部门是？", "options": [{"key": "A", "text": "生产车间与工艺部门（重点排查单耗超标、废品率或BOM定额问题）"}, {"key": "B", "text": "采购部门（重点排查单价上涨）"}, {"key": "C", "text": "行政人事部"}, {"key": "D", "text": "市场推广部"}], "answer": "A", "explanation": "价格差异为有利（节约），说明采购单价控制良好；超支全部来自数量差异，应重点排查生产损耗、废品及BOM准确性。"}, {"id": 11, "type": "calc_choice", "typeName": "计算选择题", "score": 4, "tag": "BOM标准成本 · 含损耗", "dimension": "料工费归集", "prompt": "某五金件BOM标准如下：碳钢标准用量 0.500 kg/件，损耗率 8%，单价 10 元/kg；合金件标准用量 0.200 kg/件，损耗率 5%，单价 25 元/kg；表面处理费 1.85 元/件，包材 0.50 元/件。标准直接材料成本为？", "options": [{"key": "A", "text": "12.35 元/件"}, {"key": "B", "text": "13.00 元/件"}, {"key": "C", "text": "13.45 元/件"}, {"key": "D", "text": "12.80 元/件"}], "answer": "B", "explanation": "碳钢=0.5×1.08×10=5.40元；合金件=0.2×1.05×25=5.25元；表面+包材=1.85+0.50=2.35元；合计=5.40+5.25+2.35=13.00元/件。"}, {"id": 12, "type": "calc_choice", "typeName": "计算选择题", "score": 4, "tag": "工时折算 · 人工与制造费用", "dimension": "料工费归集", "prompt": "某CNC加工件标准机加工时为 6 分钟/件，标准工资率 35 元/小时，制造费用分摊率 55 元/小时。则每件标准人工与制造费用合计为？", "options": [{"key": "A", "text": "8.50 元/件"}, {"key": "B", "text": "9.00 元/件"}, {"key": "C", "text": "9.50 元/件"}, {"key": "D", "text": "10.00 元/件"}], "answer": "B", "explanation": "6分钟=0.1小时；0.1×(35+55)=9.00元/件。"}, {"id": 13, "type": "calc_choice", "typeName": "计算选择题", "score": 4, "tag": "单位成本 · 毛利率", "dimension": "成本差异分析", "prompt": "某五金件单位标准成本合计 22.00 元/件，不含税销售单价 32.00 元/件。其单位毛利与毛利率分别为？", "options": [{"key": "A", "text": "单位毛利 10.00 元，毛利率 45.45%"}, {"key": "B", "text": "单位毛利 10.00 元，毛利率 31.25%"}, {"key": "C", "text": "单位毛利 12.00 元，毛利率 37.50%"}, {"key": "D", "text": "单位毛利 9.00 元，毛利率 28.13%"}], "answer": "B", "explanation": "单位毛利=32-22=10.00元；毛利率=10÷32=31.25%。"}, {"id": 14, "type": "calc_choice", "typeName": "计算选择题", "score": 4, "tag": "目标毛利率 · 报价倒算", "dimension": "管理控制建议", "prompt": "某冲压件单位标准成本 18.00 元/件，目标毛利率不低于 25%，则不含税最低报价为？", "options": [{"key": "A", "text": "22.50 元/件"}, {"key": "B", "text": "23.50 元/件"}, {"key": "C", "text": "24.00 元/件"}, {"key": "D", "text": "25.00 元/件"}], "answer": "C", "explanation": "最低报价=18.00÷(1-25%)=24.00元/件。"}, {"id": 15, "type": "calc_choice", "typeName": "计算选择题", "score": 4, "tag": "材料涨价 · 毛利敏感度", "dimension": "成本差异分析", "prompt": "某机械配件售价 60 元/件，原成本 42 元/件（钢材占 20 元）。本月钢材涨价 15%，其他不变，新毛利率为？", "options": [{"key": "A", "text": "25.0%"}, {"key": "B", "text": "27.5%"}, {"key": "C", "text": "22.0%"}, {"key": "D", "text": "28.0%"}], "answer": "A", "explanation": "钢材涨价=20×15%=3元；新成本=45元；新毛利=15元；新毛利率=15÷60=25.0%。"}, {"id": 16, "type": "multiple", "typeName": "多选题", "score": 4, "tag": "三大要素 · 成本归集", "dimension": "料工费归集", "prompt": "在机械加工与五金制造中，下列哪些项目属于“直接人工”或“制造费用”的核算范畴？（多选）", "options": [{"key": "A", "text": "一线生产操作工人的计件工资与加班费"}, {"key": "B", "text": "生产车间设备的折旧费与维护修理费"}, {"key": "C", "text": "车间动力水电费及低值易耗品摊销"}, {"key": "D", "text": "销售团队的差旅费与广告宣传费"}], "answer": ["A", "B", "C"], "explanation": "A属于直接人工，B和C属于制造费用；D属于期间费用中的销售费用。"}, {"id": 17, "type": "multiple", "typeName": "多选题", "score": 4, "tag": "每日工作 · 全流程", "dimension": "日周月流程", "prompt": "按照成本会计“每日工作”清单，以下属于每日例行动作的有？（多选）", "options": [{"key": "A", "text": "检查车间领料、退料单据"}, {"key": "B", "text": "跟踪半成品及产成品入库数据"}, {"key": "C", "text": "处理当日废品/不良品单据并核对损耗"}, {"key": "D", "text": "维护BOM变更与标准成本资料"}, {"key": "E", "text": "出具年度审计报告"}], "answer": ["A", "B", "C", "D"], "explanation": "A、B、C、D均为成本会计每日工作核心动作。"}, {"id": 18, "type": "multiple", "typeName": "多选题", "score": 4, "tag": "每周动作 · 核对分析", "dimension": "日周月流程", "prompt": "每周固定动作中，成本会计通过哪些手段实现“提前排雷”？（多选）", "options": [{"key": "A", "text": "汇总本周生产工单完成情况"}, {"key": "B", "text": "检查在产品台账，清理异常在制工单"}, {"key": "C", "text": "与ERP系统数据进行账实/账账核对"}, {"key": "D", "text": "整理本周成本差异并做简要分析"}], "answer": ["A", "B", "C", "D"], "explanation": "以上四项构成每周固定动作闭环，防止问题积压到月末关账。"}, {"id": 19, "type": "multiple", "typeName": "多选题", "score": 4, "tag": "在制品核算 · 盘点控制", "dimension": "在制品核算", "prompt": "月末组织“在产品盘点与分摊”时，为确保数据准确，应当注意哪些关键点？（多选）", "options": [{"key": "A", "text": "盘点前锁定车间收发单据截止时点（Cut-off）"}, {"key": "B", "text": "现场核实各工序在制品的实际完工程度与投料状态"}, {"key": "C", "text": "区分良品在制与待报废不良品，避免不良品混入正常在制分摊"}, {"key": "D", "text": "为图省事，直接按上月在制品金额抄录作为本月期末数"}], "answer": ["A", "B", "C"], "explanation": "A、B、C均是保障在制品盘点与分摊真实性的关键控制点；D会导致成本严重失真。"}, {"id": 20, "type": "multiple", "typeName": "多选题", "score": 4, "tag": "成本价值 · 决策支持", "dimension": "管理控制建议", "prompt": "成本会计向管理层输出成本分析报告时，哪些建议具备实质性业务价值？（多选）", "options": [{"key": "A", "text": "识别高损耗工序并量化改善后的预计降本金额"}, {"key": "B", "text": "基于标准成本与边际贡献，提示低毛利甚至负毛利产品的调价或接单底线"}, {"key": "C", "text": "分析固定制造费用闲置成本，建议优化排产批量"}, {"key": "D", "text": "只罗列财务科目余额，不做任何业务原因解释"}], "answer": ["A", "B", "C"], "explanation": "优秀的成本会计不仅算准成本，更要透彻分析差异原因并给出可落地的管理控制建议。"}, {"id": 21, "type": "calc", "typeName": "计算题", "score": 10, "tag": "每月重点 · 约当产量法", "dimension": "在制品核算", "prompt": "【约当产量法】本月完工入库五金件 600 件；月末在产品 400 件，材料开工时一次投入，加工程度 50%。本月直接材料 80,000 元，人工与制造费用合计 96,000 元。请计算：", "subQuestions": [{"id": "q21_1", "label": "① 月末在产品加工成本约当产量", "unit": "件", "answer": 200, "tolerance": 0.01}, {"id": "q21_2", "label": "② 本月完工产品总成本", "unit": "元", "answer": 120000, "tolerance": 1}, {"id": "q21_3", "label": "③ 本月完工产品单位成本", "unit": "元/件", "answer": 200, "tolerance": 0.01}], "explanation": "加工约当产量=400×50%=200件；材料分配率=80,000÷(600+400)=80元/件；加工分配率=96,000÷(600+200)=120元/件；完工单位成本=200元/件，完工总成本=600×200=120,000元。"}, {"id": 22, "type": "calc", "typeName": "计算题", "score": 10, "tag": "三大要素 · 制造费用分配", "dimension": "料工费归集", "prompt": "【制造费用分配】机加工车间本月制造费用 150,000 元，A产品耗用机器工时 3,500 小时，B产品耗用 1,500 小时。请计算：", "subQuestions": [{"id": "q22_1", "label": "① 制造费用分配率", "unit": "元/小时", "answer": 30, "tolerance": 0.01}, {"id": "q22_2", "label": "② A产品应分摊制造费用", "unit": "元", "answer": 105000, "tolerance": 1}, {"id": "q22_3", "label": "③ B产品应分摊制造费用", "unit": "元", "answer": 45000, "tolerance": 1}], "explanation": "分配率=150,000÷(3,500+1,500)=30元/小时；A=3,500×30=105,000元；B=1,500×30=45,000元。"}, {"id": 23, "type": "calc", "typeName": "计算题", "score": 10, "tag": "差异分析 · 价差与量差", "dimension": "成本差异分析", "prompt": "【材料差异分析】某加工件标准单耗 8 kg/件，标准单价 15 元/kg。本月实际生产 500 件，实际耗用 4,100 kg，实际单价 16 元/kg。请计算（超支填正数，节约填负数）：", "subQuestions": [{"id": "q23_1", "label": "① 材料价格差异", "unit": "元", "answer": 4100, "tolerance": 1}, {"id": "q23_2", "label": "② 材料数量差异", "unit": "元", "answer": 1500, "tolerance": 1}, {"id": "q23_3", "label": "③ 材料总差异", "unit": "元", "answer": 5600, "tolerance": 1}], "explanation": "价格差异=4,100×(16-15)=+4,100元；标准用量=500×8=4,000kg，数量差异=(4,100-4,000)×15=+1,500元；总差异=+5,600元。"}, {"id": 24, "type": "judge", "typeName": "判断题", "score": 2, "tag": "核心职责 · 料工费", "dimension": "料工费归集", "prompt": "制造企业在归集CNC精密铝合金法兰的成本时，直接材料和直接人工通常可以直接计入对应产品，而制造费用往往需要先归集再按一定基准分摊。", "answer": true, "explanation": "正确。直接料工可直接归属工单/产品，制造费用属于间接费用需先归集后分摊。"}, {"id": 25, "type": "judge", "typeName": "判断题", "score": 2, "tag": "每日工作 · 疑问解答", "dimension": "日周月流程", "prompt": "回答业务、采购或生产部门关于产品标准成本、报价毛利及领料差异的疑问，也是成本会计每日工作的重要组成部分。", "answer": true, "explanation": "正确。每日工作包含回答成本相关疑问，是业财协同的日常体现。"}, {"id": 26, "type": "judge", "typeName": "判断题", "score": 2, "tag": "成本核算 · 账实核对", "dimension": "日周月流程", "prompt": "只要ERP系统跑出的月度成本报表借贷平衡，就说明企业产品成本绝对准确，无需再与仓库或车间台账核对。", "answer": false, "explanation": "错误。借贷平衡只能保证账面逻辑自洽，若前端存在漏领料、串工单或假退料未做，依然会出现“账平实不符”和利润失真。"}, {"id": 27, "type": "judge", "typeName": "判断题", "score": 2, "tag": "在制品 · 约当产量", "dimension": "在制品核算", "prompt": "如果某产品直接材料在开工时一次性投入，那么月末计算直接材料分配率时，在产品应按100%的投料程度计入约当产量，而不能乘以加工程度。", "answer": true, "explanation": "正确。一次投料模式下，在产品所耗材料与完工产品一致（100%），只有人工和制造费用才按加工程度折算约当产量。"}, {"id": 28, "type": "judge", "typeName": "判断题", "score": 2, "tag": "成本价值 · 利润真实", "dimension": "管理控制建议", "prompt": "把成本算准、把差异分析透，是让制造企业利润表真实可信、支撑管理层科学决策的基础。", "answer": true, "explanation": "正确。这也是成本会计的核心价值所在。"}, {"id": 29, "type": "open", "typeName": "综合思考题", "score": 0, "tag": "发散实战 · 成本异动排查", "dimension": "管理控制建议", "prompt": "【机械加工与五金制造 · 成本暴涨排查】\\n月末关账前，你发现主力产品“CNC精密铝合金法兰”的单位成本环比暴涨，但采购单价并未上涨。结合“每日、每周、每月”成本工作流程，你会如何从料、工、费、在制品和ERP单据五个维度排查定位？如何与跨部门协同解决？", "rubric": ["1. 料：查超领、BOM变更、废品率飙升、假退料遗漏。", "2. 工：查工时统计异常、加班或返工工时激增、工单串号。", "3. 费：查产量下滑导致的单位固定制造费用分摊暴涨、大额修理费一次性计入。", "4. 在制品与ERP：查月末在制品漏盘、已完工未入库工单滞留。", "5. 协同与闭环：联合生产/仓储/PMC/品质核实，区分核算错误与经营波动并建立日周预警。"], "followUp": "面试官可追问：“如果确实是废品率上升导致的成本暴涨，你会建议公司从哪个环节切入考核？”"}, {"id": 30, "type": "open", "typeName": "综合思考题", "score": 0, "tag": "发散实战 · 体系搭建", "dimension": "管理控制建议", "prompt": "【机械加工与五金制造 · 从手工到规范化】\\n若你接手一家机械加工与五金制造企业，目前仍靠纯手工Excel月底算账、经常账实不符，管理层看不清各产品真实利润。请你设计一套从“日—周—月”落地的成本核算改造方案，并说明如何通过差异分析创造降本价值？", "rubric": ["1. 基础规范：统一物料编码与BOM准确性，规范领退料、废品及入库单据流转。", "2. 日周月节奏：每日核单与BOM维护；每周核对工单与ERP台账；每月固定节点盘点分摊并关账。", "3. 标准成本与ERP落地：逐步建立标准成本体系，实现差异自动暴露。", "4. 价值输出：测算产品真实毛利与边际贡献，推动采购降价、工艺降耗与呆滞料清理。"], "followUp": "面试官可追问：“推动车间规范领料和月末盘点遇到阻力时，你有什么落地技巧？”"}, {"id": 31, "type": "open", "typeName": "综合思考题", "score": 0, "tag": "备选题型 · 月末结账与ERP对账", "dimension": "管理控制建议", "prompt": "【备选题1 · 月末结账流程与ERP账实差异处理】\\n请设计一套制造企业成本会计月末结账流程，并说明如何确保材料、人工、制造费用、在产品与完工产品成本数据准确。如果发现 ERP 数据与仓库或生产现场数据不一致，你会如何处理？", "rubric": ["1. 月末结账标准化流程：单据冻结 → 盘点核对 → 费用归集 → 成本卷积与分摊 → 报表与差异分析 → 总账关账。", "2. 数据准确性保障：材料抓BOM与假退料、人工抓考勤与报工、制造费用抓口径与分摊基准、在制品抓盘点与完工程度。", "3. 账实差异处理：锁定差异范围 → 追溯单据流 → 现场复盘实物 → 合规补录/红冲 → 建立周核对防复发机制。"], "followUp": "面试官可追问：“关账期限只剩半天但ERP负库存未消除，你会如何应急处理？”"}, {"id": 32, "type": "open", "typeName": "综合思考题", "score": 0, "tag": "备选题型 · 成本上升18%差异闭环", "dimension": "管理控制建议", "prompt": "【备选题2 · 单位成本上升18%差异分析与改善闭环】\\n某产品本月单位成本较上月上升 18%，同期产量下降、废品率上升。假设你是负责该产品的成本会计，请说明你会如何开展差异分析，并提出改善建议。请尽量从数据核对、材料/人工/制造费用拆分、生产现场因素、责任部门协同和改善闭环等方面展开。", "rubric": ["1. 数据核对前置：排除BOM误改、串工单、漏盘在制品等核算失真。", "2. 料工费拆分：材料量差/价差（废品推高单耗）、人工效率差异、固定制造费用产能闲置差异。", "3. 现场因素：来料品质、设备稳定性、换线频次、新员工熟练度。", "4. 跨部门协同与闭环：采购/品质/生产/PMC协同改善，输出专项报告并纳入周度看板跟踪。"], "followUp": "面试官可追问：“产量下降推高单位固定费用时，如何测算降价接新单的保本底线？”"}] },
+      bank4: { id: 'bank4', name: '题库 D · 注塑与化工连续制造卷', desc: '聚焦粒子投料配比、水口回料、注塑机时与差异分析', questions: [{"id": 1, "type": "single", "typeName": "单选题", "score": 2, "tag": "核心职责 · 利润影响", "dimension": "料工费归集", "prompt": "在注塑与化工连续制造成本核算中，若当月漏记一批已耗用的ABS工程塑料粒子领料成本，对当期财务报表最直接的影响是？", "options": [{"key": "A", "text": "当期营业成本偏低，账面利润虚增，同时存货账面余额虚高"}, {"key": "B", "text": "当期营业成本偏高，账面利润虚减"}, {"key": "C", "text": "仅影响现金流量表，不影响利润表"}, {"key": "D", "text": "仅影响应付账款，不影响存货与利润"}], "answer": "A", "explanation": "漏记ABS工程塑料粒子领用会导致原材料账面虚高、在产品/产成品及主营业务成本偏低，从而使当期利润虚增。"}, {"id": 2, "type": "single", "typeName": "单选题", "score": 2, "tag": "三大要素 · 制造费用", "dimension": "料工费归集", "prompt": "注塑与化工连续制造车间发生的机器设备日常折旧、车间照明动力水电费及机物料消耗，在归集时应先计入哪个科目？", "options": [{"key": "A", "text": "直接材料"}, {"key": "B", "text": "直接人工"}, {"key": "C", "text": "制造费用"}, {"key": "D", "text": "销售费用"}], "answer": "C", "explanation": "车间间接生产费用（折旧、水电、机物料、车间管理人员薪酬等）均先归集至“制造费用”，期末再按工时或机时分配。"}, {"id": 3, "type": "single", "typeName": "单选题", "score": 2, "tag": "每日工作 · BOM维护", "dimension": "日周月流程", "prompt": "每日工作中，若工艺部对车规级ABS注塑外壳进行了物料替代升级但未通知财务更新BOM，最容易引发什么问题？", "options": [{"key": "A", "text": "系统按旧BOM发料或倒冲扣料，造成账实不符与材料差异失真"}, {"key": "B", "text": "导致员工社保基数计算错误"}, {"key": "C", "text": "导致银行存款日记账无法对平"}, {"key": "D", "text": "导致客户开票税率自动变更"}], "answer": "A", "explanation": "BOM准确性是每日维护的核心，BOM版本滞后会直接导致系统扣料错误、库存账实不符以及标准成本失效。"}, {"id": 4, "type": "single", "typeName": "单选题", "score": 2, "tag": "每日工作 · 领料单据", "dimension": "日周月流程", "prompt": "成本会计每日审核车间ABS工程塑料粒子领料单时，发现某工单存在未注明原因的补料/超领单，正确的做法是？", "options": [{"key": "A", "text": "先放行记账，年底再统一核查"}, {"key": "B", "text": "要求补齐审批并核实超领原因（不良报废、损耗偏高或BOM定额偏差）"}, {"key": "C", "text": "直接将超领部分计入管理费用"}, {"key": "D", "text": "将超领单撕毁，按标准用量记账"}], "answer": "B", "explanation": "每日领料单据检查要求审批合规、原因可追溯，才能在源头控制异常损耗。"}, {"id": 5, "type": "single", "typeName": "单选题", "score": 2, "tag": "每日工作 · 废品处理", "dimension": "料工费归集", "prompt": "注塑与化工连续制造生产中产生的水口回料或边角废料，若可对外变卖回收残值，财务上应如何冲减成本？", "options": [{"key": "A", "text": "按回收残值冲减对应产品或车间的材料/废品损失成本"}, {"key": "B", "text": "全部计入营业外收入，与生产成本无关"}, {"key": "C", "text": "直接冲减车间工人基本工资"}, {"key": "D", "text": "计入资本公积"}], "answer": "A", "explanation": "废料/残值回收应冲减相应废品损失或生产成本，确保合格品单位成本真实准确。"}, {"id": 6, "type": "single", "typeName": "单选题", "score": 2, "tag": "每周动作 · ERP核对", "dimension": "日周月流程", "prompt": "每周与ERP数据核对时，发现某工单在ERP中已显示“领料100%完成”，但车间反馈该工单尚未开工，最可能的原因是？", "options": [{"key": "A", "text": "仓库发料时串了工单号，或提前过账但实物未出库"}, {"key": "B", "text": "车间水电费尚未分摊"}, {"key": "C", "text": "折旧年限设置错误"}, {"key": "D", "text": "产品销售单价录入偏低"}], "answer": "A", "explanation": "每周核对工单与ERP数据能及时发现“串工单”或“提前过账”等单据流转错误。"}, {"id": 7, "type": "single", "typeName": "单选题", "score": 2, "tag": "每周动作 · 在产品台账", "dimension": "在制品核算", "prompt": "每周检查“在产品台账”时，对于已经连续两个月没有任何报工和入库记录的在制工单，成本会计应？", "options": [{"key": "A", "text": "联合PMC与车间核实是否已完工未入库、已报废未核销或项目暂停"}, {"key": "B", "text": "不做任何处理，继续无限期挂账"}, {"key": "C", "text": "直接将其余额转入主营业务成本"}, {"key": "D", "text": "将其转入固定资产科目"}], "answer": "A", "explanation": "长期挂账的“僵尸工单”往往隐藏着未入库成品或未核销废品，每周清理可防止在制品虚高。"}, {"id": 8, "type": "single", "typeName": "单选题", "score": 2, "tag": "每月重点 · 在产品分摊", "dimension": "在制品核算", "prompt": "若车规级ABS注塑外壳的原材料在生产开始时一次性投入，月末在产品加工程度为40%，则在采用约当产量法计算“直接材料”分配率时，月末在产品的完工程度应按多少计算？", "options": [{"key": "A", "text": "40%"}, {"key": "B", "text": "50%"}, {"key": "C", "text": "100%"}, {"key": "D", "text": "0%"}], "answer": "C", "explanation": "开工时一次性投入的直接材料，每件在产品所含材料与完工产品相同，故材料约当投料率按100%计算；40%仅用于人工和制造费用。"}, {"id": 9, "type": "single", "typeName": "单选题", "score": 2, "tag": "每月重点 · 成本关账", "dimension": "日周月流程", "prompt": "月末成本核算关账前，仓库必须完成“假退料”手续，其财务目的是？", "options": [{"key": "A", "text": "将车间已领用但月末尚未投入生产的余料从本月耗用中剔除，确保当月耗用真实"}, {"key": "B", "text": "减少仓库盘点工作量"}, {"key": "C", "text": "虚增当月采购入库金额"}, {"key": "D", "text": "避免缴纳当月增值税"}], "answer": "A", "explanation": "假退料（月底红字退库、下月初蓝字领出）能避免“以领代耗”导致的当月成本虚高。"}, {"id": 10, "type": "single", "typeName": "单选题", "score": 2, "tag": "成本价值 · 差异分析", "dimension": "成本差异分析", "prompt": "某月材料总差异为不利差异（超支）20,000元，经拆分发现价格差异为节约5,000元，数量差异为超支25,000元。管理层首先应重点问责或协同改进的部门是？", "options": [{"key": "A", "text": "生产车间与工艺部门（重点排查单耗超标、废品率或BOM定额问题）"}, {"key": "B", "text": "采购部门（重点排查单价上涨）"}, {"key": "C", "text": "行政人事部"}, {"key": "D", "text": "市场推广部"}], "answer": "A", "explanation": "价格差异为有利（节约），说明采购单价控制良好；超支全部来自数量差异，应重点排查生产损耗、废品及BOM准确性。"}, {"id": 11, "type": "calc_choice", "typeName": "计算选择题", "score": 4, "tag": "BOM标准成本 · 含损耗", "dimension": "料工费归集", "prompt": "某注塑件BOM标准如下：ABS粒子标准用量 0.250 kg/件，损耗率 4%，单价 18 元/kg；色母粒标准用量 0.020 kg/件，损耗率 10%，单价 40 元/kg；嵌件五金 1.24 元/件，包材 0.20 元/件。标准直接材料成本为？", "options": [{"key": "A", "text": "6.74 元/件"}, {"key": "B", "text": "7.00 元/件"}, {"key": "C", "text": "7.28 元/件"}, {"key": "D", "text": "6.92 元/件"}], "answer": "B", "explanation": "ABS=0.25×1.04×18=4.68元；色母粒=0.02×1.10×40=0.88元；嵌件+包材=1.24+0.20=1.44元；合计=4.68+0.88+1.44=7.00元/件。"}, {"id": 12, "type": "calc_choice", "typeName": "计算选择题", "score": 4, "tag": "工时折算 · 人工与制造费用", "dimension": "料工费归集", "prompt": "某注塑成型节拍折合标准工时 2.4 分钟/件，标准工资率 30 元/小时，制造费用分摊率 70 元/小时。则每件标准人工与制造费用合计为？", "options": [{"key": "A", "text": "3.60 元/件"}, {"key": "B", "text": "4.00 元/件"}, {"key": "C", "text": "4.20 元/件"}, {"key": "D", "text": "4.80 元/件"}], "answer": "B", "explanation": "2.4分钟=0.04小时；0.04×(30+70)=4.00元/件。"}, {"id": 13, "type": "calc_choice", "typeName": "计算选择题", "score": 4, "tag": "单位成本 · 毛利率", "dimension": "成本差异分析", "prompt": "某注塑外壳单位标准成本合计 11.00 元/件，不含税售价 20.00 元/件。其单位毛利与毛利率分别为？", "options": [{"key": "A", "text": "单位毛利 9.00 元，毛利率 45.00%"}, {"key": "B", "text": "单位毛利 9.00 元，毛利率 81.82%"}, {"key": "C", "text": "单位毛利 11.00 元，毛利率 55.00%"}, {"key": "D", "text": "单位毛利 8.00 元，毛利率 40.00%"}], "answer": "A", "explanation": "单位毛利=20-11=9.00元；毛利率=9÷20=45.00%。"}, {"id": 14, "type": "calc_choice", "typeName": "计算选择题", "score": 4, "tag": "目标毛利率 · 报价倒算", "dimension": "管理控制建议", "prompt": "某化工注塑件单位标准成本 14.00 元/件，要求毛利率不低于 30%，不含税最低报价应为？", "options": [{"key": "A", "text": "18.20 元/件"}, {"key": "B", "text": "19.50 元/件"}, {"key": "C", "text": "20.00 元/件"}, {"key": "D", "text": "21.00 元/件"}], "answer": "C", "explanation": "最低报价=14.00÷(1-30%)=20.00元/件。"}, {"id": 15, "type": "calc_choice", "typeName": "计算选择题", "score": 4, "tag": "材料涨价 · 毛利敏感度", "dimension": "成本差异分析", "prompt": "某注塑件售价 25 元/件，原成本 15 元/件（树脂占 10 元）。本月树脂单价上涨 20%，其他不变，新毛利率为？", "options": [{"key": "A", "text": "30.0%"}, {"key": "B", "text": "32.0%"}, {"key": "C", "text": "35.0%"}, {"key": "D", "text": "28.0%"}], "answer": "B", "explanation": "树脂涨价=10×20%=2元；新成本=17元；新毛利=8元；新毛利率=8÷25=32.0%。"}, {"id": 16, "type": "multiple", "typeName": "多选题", "score": 4, "tag": "三大要素 · 成本归集", "dimension": "料工费归集", "prompt": "在注塑与化工连续制造中，下列哪些项目属于“直接人工”或“制造费用”的核算范畴？（多选）", "options": [{"key": "A", "text": "一线生产操作工人的计件工资与加班费"}, {"key": "B", "text": "生产车间设备的折旧费与维护修理费"}, {"key": "C", "text": "车间动力水电费及低值易耗品摊销"}, {"key": "D", "text": "销售团队的差旅费与广告宣传费"}], "answer": ["A", "B", "C"], "explanation": "A属于直接人工，B和C属于制造费用；D属于期间费用中的销售费用。"}, {"id": 17, "type": "multiple", "typeName": "多选题", "score": 4, "tag": "每日工作 · 全流程", "dimension": "日周月流程", "prompt": "按照成本会计“每日工作”清单，以下属于每日例行动作的有？（多选）", "options": [{"key": "A", "text": "检查车间领料、退料单据"}, {"key": "B", "text": "跟踪半成品及产成品入库数据"}, {"key": "C", "text": "处理当日废品/不良品单据并核对损耗"}, {"key": "D", "text": "维护BOM变更与标准成本资料"}, {"key": "E", "text": "出具年度审计报告"}], "answer": ["A", "B", "C", "D"], "explanation": "A、B、C、D均为成本会计每日工作核心动作。"}, {"id": 18, "type": "multiple", "typeName": "多选题", "score": 4, "tag": "每周动作 · 核对分析", "dimension": "日周月流程", "prompt": "每周固定动作中，成本会计通过哪些手段实现“提前排雷”？（多选）", "options": [{"key": "A", "text": "汇总本周生产工单完成情况"}, {"key": "B", "text": "检查在产品台账，清理异常在制工单"}, {"key": "C", "text": "与ERP系统数据进行账实/账账核对"}, {"key": "D", "text": "整理本周成本差异并做简要分析"}], "answer": ["A", "B", "C", "D"], "explanation": "以上四项构成每周固定动作闭环，防止问题积压到月末关账。"}, {"id": 19, "type": "multiple", "typeName": "多选题", "score": 4, "tag": "在制品核算 · 盘点控制", "dimension": "在制品核算", "prompt": "月末组织“在产品盘点与分摊”时，为确保数据准确，应当注意哪些关键点？（多选）", "options": [{"key": "A", "text": "盘点前锁定车间收发单据截止时点（Cut-off）"}, {"key": "B", "text": "现场核实各工序在制品的实际完工程度与投料状态"}, {"key": "C", "text": "区分良品在制与待报废不良品，避免不良品混入正常在制分摊"}, {"key": "D", "text": "为图省事，直接按上月在制品金额抄录作为本月期末数"}], "answer": ["A", "B", "C"], "explanation": "A、B、C均是保障在制品盘点与分摊真实性的关键控制点；D会导致成本严重失真。"}, {"id": 20, "type": "multiple", "typeName": "多选题", "score": 4, "tag": "成本价值 · 决策支持", "dimension": "管理控制建议", "prompt": "成本会计向管理层输出成本分析报告时，哪些建议具备实质性业务价值？（多选）", "options": [{"key": "A", "text": "识别高损耗工序并量化改善后的预计降本金额"}, {"key": "B", "text": "基于标准成本与边际贡献，提示低毛利甚至负毛利产品的调价或接单底线"}, {"key": "C", "text": "分析固定制造费用闲置成本，建议优化排产批量"}, {"key": "D", "text": "只罗列财务科目余额，不做任何业务原因解释"}], "answer": ["A", "B", "C"], "explanation": "优秀的成本会计不仅算准成本，更要透彻分析差异原因并给出可落地的管理控制建议。"}, {"id": 21, "type": "calc", "typeName": "计算题", "score": 10, "tag": "每月重点 · 约当产量法", "dimension": "在制品核算", "prompt": "【约当产量法】本月完工入库注塑件 900 件；月末在产品 200 件，直接材料开工时一次投入，加工程度 50%。本月直接材料 110,000 元，人工与制造费用合计 150,000 元。请计算：", "subQuestions": [{"id": "q21_1", "label": "① 月末在产品加工成本约当产量", "unit": "件", "answer": 100, "tolerance": 0.01}, {"id": "q21_2", "label": "② 本月完工产品总成本", "unit": "元", "answer": 225000, "tolerance": 1}, {"id": "q21_3", "label": "③ 本月完工产品单位成本", "unit": "元/件", "answer": 250, "tolerance": 0.01}], "explanation": "加工约当产量=200×50%=100件；材料分配率=110,000÷(900+200)=100元/件；加工分配率=150,000÷(900+100)=150元/件；完工单位成本=250元/件，完工总成本=900×250=225,000元。"}, {"id": 22, "type": "calc", "typeName": "计算题", "score": 10, "tag": "三大要素 · 制造费用分配", "dimension": "料工费归集", "prompt": "【制造费用分配】注塑车间本月制造费用 84,000 元，A产品耗用机台工时 2,800 小时，B产品耗用 1,400 小时。请计算：", "subQuestions": [{"id": "q22_1", "label": "① 制造费用分配率", "unit": "元/小时", "answer": 20, "tolerance": 0.01}, {"id": "q22_2", "label": "② A产品应分摊制造费用", "unit": "元", "answer": 56000, "tolerance": 1}, {"id": "q22_3", "label": "③ B产品应分摊制造费用", "unit": "元", "answer": 28000, "tolerance": 1}], "explanation": "分配率=84,000÷(2,800+1,400)=20元/小时；A=2,800×20=56,000元；B=1,400×20=28,000元。"}, {"id": 23, "type": "calc", "typeName": "计算题", "score": 10, "tag": "差异分析 · 价差与量差", "dimension": "成本差异分析", "prompt": "【材料差异分析】某产品标准单耗 2.5 kg/件，标准单价 30 元/kg。本月实际生产 800 件，实际耗用 1,950 kg，实际单价 32 元/kg。请计算（超支填正数，节约填负数）：", "subQuestions": [{"id": "q23_1", "label": "① 材料价格差异", "unit": "元", "answer": 3900, "tolerance": 1}, {"id": "q23_2", "label": "② 材料数量差异", "unit": "元", "answer": -1500, "tolerance": 1}, {"id": "q23_3", "label": "③ 材料总差异", "unit": "元", "answer": 2400, "tolerance": 1}], "explanation": "价格差异=1,950×(32-30)=+3,900元；标准用量=800×2.5=2,000kg，数量差异=(1,950-2,000)×30=-1,500元（节约）；总差异=3,900-1,500=+2,400元。"}, {"id": 24, "type": "judge", "typeName": "判断题", "score": 2, "tag": "核心职责 · 料工费", "dimension": "料工费归集", "prompt": "制造企业在归集车规级ABS注塑外壳的成本时，直接材料和直接人工通常可以直接计入对应产品，而制造费用往往需要先归集再按一定基准分摊。", "answer": true, "explanation": "正确。直接料工可直接归属工单/产品，制造费用属于间接费用需先归集后分摊。"}, {"id": 25, "type": "judge", "typeName": "判断题", "score": 2, "tag": "每日工作 · 疑问解答", "dimension": "日周月流程", "prompt": "回答业务、采购或生产部门关于产品标准成本、报价毛利及领料差异的疑问，也是成本会计每日工作的重要组成部分。", "answer": true, "explanation": "正确。每日工作包含回答成本相关疑问，是业财协同的日常体现。"}, {"id": 26, "type": "judge", "typeName": "判断题", "score": 2, "tag": "成本核算 · 账实核对", "dimension": "日周月流程", "prompt": "只要ERP系统跑出的月度成本报表借贷平衡，就说明企业产品成本绝对准确，无需再与仓库或车间台账核对。", "answer": false, "explanation": "错误。借贷平衡只能保证账面逻辑自洽，若前端存在漏领料、串工单或假退料未做，依然会出现“账平实不符”和利润失真。"}, {"id": 27, "type": "judge", "typeName": "判断题", "score": 2, "tag": "在制品 · 约当产量", "dimension": "在制品核算", "prompt": "如果某产品直接材料在开工时一次性投入，那么月末计算直接材料分配率时，在产品应按100%的投料程度计入约当产量，而不能乘以加工程度。", "answer": true, "explanation": "正确。一次投料模式下，在产品所耗材料与完工产品一致（100%），只有人工和制造费用才按加工程度折算约当产量。"}, {"id": 28, "type": "judge", "typeName": "判断题", "score": 2, "tag": "成本价值 · 利润真实", "dimension": "管理控制建议", "prompt": "把成本算准、把差异分析透，是让制造企业利润表真实可信、支撑管理层科学决策的基础。", "answer": true, "explanation": "正确。这也是成本会计的核心价值所在。"}, {"id": 29, "type": "open", "typeName": "综合思考题", "score": 0, "tag": "发散实战 · 成本异动排查", "dimension": "管理控制建议", "prompt": "【注塑与化工连续制造 · 成本暴涨排查】\\n月末关账前，你发现主力产品“车规级ABS注塑外壳”的单位成本环比暴涨，但采购单价并未上涨。结合“每日、每周、每月”成本工作流程，你会如何从料、工、费、在制品和ERP单据五个维度排查定位？如何与跨部门协同解决？", "rubric": ["1. 料：查超领、BOM变更、废品率飙升、假退料遗漏。", "2. 工：查工时统计异常、加班或返工工时激增、工单串号。", "3. 费：查产量下滑导致的单位固定制造费用分摊暴涨、大额修理费一次性计入。", "4. 在制品与ERP：查月末在制品漏盘、已完工未入库工单滞留。", "5. 协同与闭环：联合生产/仓储/PMC/品质核实，区分核算错误与经营波动并建立日周预警。"], "followUp": "面试官可追问：“如果确实是废品率上升导致的成本暴涨，你会建议公司从哪个环节切入考核？”"}, {"id": 30, "type": "open", "typeName": "综合思考题", "score": 0, "tag": "发散实战 · 体系搭建", "dimension": "管理控制建议", "prompt": "【注塑与化工连续制造 · 从手工到规范化】\\n若你接手一家注塑与化工连续制造企业，目前仍靠纯手工Excel月底算账、经常账实不符，管理层看不清各产品真实利润。请你设计一套从“日—周—月”落地的成本核算改造方案，并说明如何通过差异分析创造降本价值？", "rubric": ["1. 基础规范：统一物料编码与BOM准确性，规范领退料、废品及入库单据流转。", "2. 日周月节奏：每日核单与BOM维护；每周核对工单与ERP台账；每月固定节点盘点分摊并关账。", "3. 标准成本与ERP落地：逐步建立标准成本体系，实现差异自动暴露。", "4. 价值输出：测算产品真实毛利与边际贡献，推动采购降价、工艺降耗与呆滞料清理。"], "followUp": "面试官可追问：“推动车间规范领料和月末盘点遇到阻力时，你有什么落地技巧？”"}, {"id": 31, "type": "open", "typeName": "综合思考题", "score": 0, "tag": "备选题型 · 月末结账与ERP对账", "dimension": "管理控制建议", "prompt": "【备选题1 · 月末结账流程与ERP账实差异处理】\\n请设计一套制造企业成本会计月末结账流程，并说明如何确保材料、人工、制造费用、在产品与完工产品成本数据准确。如果发现 ERP 数据与仓库或生产现场数据不一致，你会如何处理？", "rubric": ["1. 月末结账标准化流程：单据冻结 → 盘点核对 → 费用归集 → 成本卷积与分摊 → 报表与差异分析 → 总账关账。", "2. 数据准确性保障：材料抓BOM与假退料、人工抓考勤与报工、制造费用抓口径与分摊基准、在制品抓盘点与完工程度。", "3. 账实差异处理：锁定差异范围 → 追溯单据流 → 现场复盘实物 → 合规补录/红冲 → 建立周核对防复发机制。"], "followUp": "面试官可追问：“关账期限只剩半天但ERP负库存未消除，你会如何应急处理？”"}, {"id": 32, "type": "open", "typeName": "综合思考题", "score": 0, "tag": "备选题型 · 成本上升18%差异闭环", "dimension": "管理控制建议", "prompt": "【备选题2 · 单位成本上升18%差异分析与改善闭环】\\n某产品本月单位成本较上月上升 18%，同期产量下降、废品率上升。假设你是负责该产品的成本会计，请说明你会如何开展差异分析，并提出改善建议。请尽量从数据核对、材料/人工/制造费用拆分、生产现场因素、责任部门协同和改善闭环等方面展开。", "rubric": ["1. 数据核对前置：排除BOM误改、串工单、漏盘在制品等核算失真。", "2. 料工费拆分：材料量差/价差（废品推高单耗）、人工效率差异、固定制造费用产能闲置差异。", "3. 现场因素：来料品质、设备稳定性、换线频次、新员工熟练度。", "4. 跨部门协同与闭环：采购/品质/生产/PMC协同改善，输出专项报告并纳入周度看板跟踪。"], "followUp": "面试官可追问：“产量下降推高单位固定费用时，如何测算降价接新单的保本底线？”"}] },
+      bank5: { id: 'bank5', name: '题库 E · 新能源与精密部件制造卷', desc: '聚焦精密模组BOM、多工序工单对账、降本敏感度', questions: [{"id": 1, "type": "single", "typeName": "单选题", "score": 2, "tag": "核心职责 · 利润影响", "dimension": "料工费归集", "prompt": "在新能源与精密部件制造成本核算中，若当月漏记一批已耗用的正极极片箔材领料成本，对当期财务报表最直接的影响是？", "options": [{"key": "A", "text": "当期营业成本偏低，账面利润虚增，同时存货账面余额虚高"}, {"key": "B", "text": "当期营业成本偏高，账面利润虚减"}, {"key": "C", "text": "仅影响现金流量表，不影响利润表"}, {"key": "D", "text": "仅影响应付账款，不影响存货与利润"}], "answer": "A", "explanation": "漏记正极极片箔材领用会导致原材料账面虚高、在产品/产成品及主营业务成本偏低，从而使当期利润虚增。"}, {"id": 2, "type": "single", "typeName": "单选题", "score": 2, "tag": "三大要素 · 制造费用", "dimension": "料工费归集", "prompt": "新能源与精密部件制造车间发生的机器设备日常折旧、车间照明动力水电费及机物料消耗，在归集时应先计入哪个科目？", "options": [{"key": "A", "text": "直接材料"}, {"key": "B", "text": "直接人工"}, {"key": "C", "text": "制造费用"}, {"key": "D", "text": "销售费用"}], "answer": "C", "explanation": "车间间接生产费用（折旧、水电、机物料、车间管理人员薪酬等）均先归集至“制造费用”，期末再按工时或机时分配。"}, {"id": 3, "type": "single", "typeName": "单选题", "score": 2, "tag": "每日工作 · BOM维护", "dimension": "日周月流程", "prompt": "每日工作中，若工艺部对储能电芯精密模组进行了物料替代升级但未通知财务更新BOM，最容易引发什么问题？", "options": [{"key": "A", "text": "系统按旧BOM发料或倒冲扣料，造成账实不符与材料差异失真"}, {"key": "B", "text": "导致员工社保基数计算错误"}, {"key": "C", "text": "导致银行存款日记账无法对平"}, {"key": "D", "text": "导致客户开票税率自动变更"}], "answer": "A", "explanation": "BOM准确性是每日维护的核心，BOM版本滞后会直接导致系统扣料错误、库存账实不符以及标准成本失效。"}, {"id": 4, "type": "single", "typeName": "单选题", "score": 2, "tag": "每日工作 · 领料单据", "dimension": "日周月流程", "prompt": "成本会计每日审核车间正极极片箔材领料单时，发现某工单存在未注明原因的补料/超领单，正确的做法是？", "options": [{"key": "A", "text": "先放行记账，年底再统一核查"}, {"key": "B", "text": "要求补齐审批并核实超领原因（不良报废、损耗偏高或BOM定额偏差）"}, {"key": "C", "text": "直接将超领部分计入管理费用"}, {"key": "D", "text": "将超领单撕毁，按标准用量记账"}], "answer": "B", "explanation": "每日领料单据检查要求审批合规、原因可追溯，才能在源头控制异常损耗。"}, {"id": 5, "type": "single", "typeName": "单选题", "score": 2, "tag": "每日工作 · 废品处理", "dimension": "料工费归集", "prompt": "新能源与精密部件制造生产中产生的极片边角废料或边角废料，若可对外变卖回收残值，财务上应如何冲减成本？", "options": [{"key": "A", "text": "按回收残值冲减对应产品或车间的材料/废品损失成本"}, {"key": "B", "text": "全部计入营业外收入，与生产成本无关"}, {"key": "C", "text": "直接冲减车间工人基本工资"}, {"key": "D", "text": "计入资本公积"}], "answer": "A", "explanation": "废料/残值回收应冲减相应废品损失或生产成本，确保合格品单位成本真实准确。"}, {"id": 6, "type": "single", "typeName": "单选题", "score": 2, "tag": "每周动作 · ERP核对", "dimension": "日周月流程", "prompt": "每周与ERP数据核对时，发现某工单在ERP中已显示“领料100%完成”，但车间反馈该工单尚未开工，最可能的原因是？", "options": [{"key": "A", "text": "仓库发料时串了工单号，或提前过账但实物未出库"}, {"key": "B", "text": "车间水电费尚未分摊"}, {"key": "C", "text": "折旧年限设置错误"}, {"key": "D", "text": "产品销售单价录入偏低"}], "answer": "A", "explanation": "每周核对工单与ERP数据能及时发现“串工单”或“提前过账”等单据流转错误。"}, {"id": 7, "type": "single", "typeName": "单选题", "score": 2, "tag": "每周动作 · 在产品台账", "dimension": "在制品核算", "prompt": "每周检查“在产品台账”时，对于已经连续两个月没有任何报工和入库记录的在制工单，成本会计应？", "options": [{"key": "A", "text": "联合PMC与车间核实是否已完工未入库、已报废未核销或项目暂停"}, {"key": "B", "text": "不做任何处理，继续无限期挂账"}, {"key": "C", "text": "直接将其余额转入主营业务成本"}, {"key": "D", "text": "将其转入固定资产科目"}], "answer": "A", "explanation": "长期挂账的“僵尸工单”往往隐藏着未入库成品或未核销废品，每周清理可防止在制品虚高。"}, {"id": 8, "type": "single", "typeName": "单选题", "score": 2, "tag": "每月重点 · 在产品分摊", "dimension": "在制品核算", "prompt": "若储能电芯精密模组的原材料在生产开始时一次性投入，月末在产品加工程度为40%，则在采用约当产量法计算“直接材料”分配率时，月末在产品的完工程度应按多少计算？", "options": [{"key": "A", "text": "40%"}, {"key": "B", "text": "50%"}, {"key": "C", "text": "100%"}, {"key": "D", "text": "0%"}], "answer": "C", "explanation": "开工时一次性投入的直接材料，每件在产品所含材料与完工产品相同，故材料约当投料率按100%计算；40%仅用于人工和制造费用。"}, {"id": 9, "type": "single", "typeName": "单选题", "score": 2, "tag": "每月重点 · 成本关账", "dimension": "日周月流程", "prompt": "月末成本核算关账前，仓库必须完成“假退料”手续，其财务目的是？", "options": [{"key": "A", "text": "将车间已领用但月末尚未投入生产的余料从本月耗用中剔除，确保当月耗用真实"}, {"key": "B", "text": "减少仓库盘点工作量"}, {"key": "C", "text": "虚增当月采购入库金额"}, {"key": "D", "text": "避免缴纳当月增值税"}], "answer": "A", "explanation": "假退料（月底红字退库、下月初蓝字领出）能避免“以领代耗”导致的当月成本虚高。"}, {"id": 10, "type": "single", "typeName": "单选题", "score": 2, "tag": "成本价值 · 差异分析", "dimension": "成本差异分析", "prompt": "某月材料总差异为不利差异（超支）20,000元，经拆分发现价格差异为节约5,000元，数量差异为超支25,000元。管理层首先应重点问责或协同改进的部门是？", "options": [{"key": "A", "text": "生产车间与工艺部门（重点排查单耗超标、废品率或BOM定额问题）"}, {"key": "B", "text": "采购部门（重点排查单价上涨）"}, {"key": "C", "text": "行政人事部"}, {"key": "D", "text": "市场推广部"}], "answer": "A", "explanation": "价格差异为有利（节约），说明采购单价控制良好；超支全部来自数量差异，应重点排查生产损耗、废品及BOM准确性。"}, {"id": 11, "type": "calc_choice", "typeName": "计算选择题", "score": 4, "tag": "BOM标准成本 · 含损耗", "dimension": "料工费归集", "prompt": "某精密模组BOM标准如下：箔材标准用量 0.400 kg/件，损耗率 5%，单价 50 元/kg；隔膜标准用量 0.100 kg/件，损耗率 10%，单价 30 元/kg；结构壳体 4.20 元/件，包材 0.50 元/件。标准直接材料成本为？", "options": [{"key": "A", "text": "27.70 元/件"}, {"key": "B", "text": "29.00 元/件"}, {"key": "C", "text": "30.20 元/件"}, {"key": "D", "text": "28.50 元/件"}], "answer": "B", "explanation": "箔材=0.4×1.05×50=21.00元；隔膜=0.1×1.10×30=3.30元；壳体+包材=4.20+0.50=4.70元；合计=21.00+3.30+4.70=29.00元/件。"}, {"id": 12, "type": "calc_choice", "typeName": "计算选择题", "score": 4, "tag": "工时折算 · 人工与制造费用", "dimension": "料工费归集", "prompt": "某模组装配标准工时为 9 分钟/件，标准工资率 40 元/小时，制造费用分摊率 60 元/小时。每件标准人工与制造费用合计为？", "options": [{"key": "A", "text": "14.00 元/件"}, {"key": "B", "text": "15.00 元/件"}, {"key": "C", "text": "16.00 元/件"}, {"key": "D", "text": "18.00 元/件"}], "answer": "B", "explanation": "9分钟=0.15小时；0.15×(40+60)=15.00元/件。"}, {"id": 13, "type": "calc_choice", "typeName": "计算选择题", "score": 4, "tag": "单位成本 · 毛利率", "dimension": "成本差异分析", "prompt": "某精密部件单位标准成本合计 44.00 元/件，不含税售价 55.00 元/件。其单位毛利与毛利率分别为？", "options": [{"key": "A", "text": "单位毛利 11.00 元，毛利率 25.00%"}, {"key": "B", "text": "单位毛利 11.00 元，毛利率 20.00%"}, {"key": "C", "text": "单位毛利 12.00 元，毛利率 21.82%"}, {"key": "D", "text": "单位毛利 10.00 元，毛利率 18.18%"}], "answer": "B", "explanation": "单位毛利=55-44=11.00元；毛利率=11÷55=20.00%。"}, {"id": 14, "type": "calc_choice", "typeName": "计算选择题", "score": 4, "tag": "目标毛利率 · 报价倒算", "dimension": "管理控制建议", "prompt": "某新能源连接件单位标准成本 32.00 元/件，目标毛利率不低于 20%，不含税最低报价应为？", "options": [{"key": "A", "text": "38.40 元/件"}, {"key": "B", "text": "39.00 元/件"}, {"key": "C", "text": "40.00 元/件"}, {"key": "D", "text": "42.00 元/件"}], "answer": "C", "explanation": "最低报价=32.00÷(1-20%)=40.00元/件。"}, {"id": 15, "type": "calc_choice", "typeName": "计算选择题", "score": 4, "tag": "材料降价 · 毛利敏感度", "dimension": "成本差异分析", "prompt": "某模组售价 100 元/件，原成本 70 元/件（锂电材料占 40 元）。本月锂电材料采购价下降 10%，其他不变，新毛利率为？", "options": [{"key": "A", "text": "32.0%"}, {"key": "B", "text": "34.0%"}, {"key": "C", "text": "36.0%"}, {"key": "D", "text": "38.0%"}], "answer": "B", "explanation": "材料降本=40×10%=4元；新成本=66元；新毛利=34元；新毛利率=34÷100=34.0%。"}, {"id": 16, "type": "multiple", "typeName": "多选题", "score": 4, "tag": "三大要素 · 成本归集", "dimension": "料工费归集", "prompt": "在新能源与精密部件制造中，下列哪些项目属于“直接人工”或“制造费用”的核算范畴？（多选）", "options": [{"key": "A", "text": "一线生产操作工人的计件工资与加班费"}, {"key": "B", "text": "生产车间设备的折旧费与维护修理费"}, {"key": "C", "text": "车间动力水电费及低值易耗品摊销"}, {"key": "D", "text": "销售团队的差旅费与广告宣传费"}], "answer": ["A", "B", "C"], "explanation": "A属于直接人工，B和C属于制造费用；D属于期间费用中的销售费用。"}, {"id": 17, "type": "multiple", "typeName": "多选题", "score": 4, "tag": "每日工作 · 全流程", "dimension": "日周月流程", "prompt": "按照成本会计“每日工作”清单，以下属于每日例行动作的有？（多选）", "options": [{"key": "A", "text": "检查车间领料、退料单据"}, {"key": "B", "text": "跟踪半成品及产成品入库数据"}, {"key": "C", "text": "处理当日废品/不良品单据并核对损耗"}, {"key": "D", "text": "维护BOM变更与标准成本资料"}, {"key": "E", "text": "出具年度审计报告"}], "answer": ["A", "B", "C", "D"], "explanation": "A、B、C、D均为成本会计每日工作核心动作。"}, {"id": 18, "type": "multiple", "typeName": "多选题", "score": 4, "tag": "每周动作 · 核对分析", "dimension": "日周月流程", "prompt": "每周固定动作中，成本会计通过哪些手段实现“提前排雷”？（多选）", "options": [{"key": "A", "text": "汇总本周生产工单完成情况"}, {"key": "B", "text": "检查在产品台账，清理异常在制工单"}, {"key": "C", "text": "与ERP系统数据进行账实/账账核对"}, {"key": "D", "text": "整理本周成本差异并做简要分析"}], "answer": ["A", "B", "C", "D"], "explanation": "以上四项构成每周固定动作闭环，防止问题积压到月末关账。"}, {"id": 19, "type": "multiple", "typeName": "多选题", "score": 4, "tag": "在制品核算 · 盘点控制", "dimension": "在制品核算", "prompt": "月末组织“在产品盘点与分摊”时，为确保数据准确，应当注意哪些关键点？（多选）", "options": [{"key": "A", "text": "盘点前锁定车间收发单据截止时点（Cut-off）"}, {"key": "B", "text": "现场核实各工序在制品的实际完工程度与投料状态"}, {"key": "C", "text": "区分良品在制与待报废不良品，避免不良品混入正常在制分摊"}, {"key": "D", "text": "为图省事，直接按上月在制品金额抄录作为本月期末数"}], "answer": ["A", "B", "C"], "explanation": "A、B、C均是保障在制品盘点与分摊真实性的关键控制点；D会导致成本严重失真。"}, {"id": 20, "type": "multiple", "typeName": "多选题", "score": 4, "tag": "成本价值 · 决策支持", "dimension": "管理控制建议", "prompt": "成本会计向管理层输出成本分析报告时，哪些建议具备实质性业务价值？（多选）", "options": [{"key": "A", "text": "识别高损耗工序并量化改善后的预计降本金额"}, {"key": "B", "text": "基于标准成本与边际贡献，提示低毛利甚至负毛利产品的调价或接单底线"}, {"key": "C", "text": "分析固定制造费用闲置成本，建议优化排产批量"}, {"key": "D", "text": "只罗列财务科目余额，不做任何业务原因解释"}], "answer": ["A", "B", "C"], "explanation": "优秀的成本会计不仅算准成本，更要透彻分析差异原因并给出可落地的管理控制建议。"}, {"id": 21, "type": "calc", "typeName": "计算题", "score": 10, "tag": "每月重点 · 约当产量法", "dimension": "在制品核算", "prompt": "【约当产量法】本月完工入库模组 700 件；月末在产品 300 件，直接材料开工时一次投入，加工程度 50%。本月直接材料 200,000 元，人工与制造费用合计 170,000 元。请计算：", "subQuestions": [{"id": "q21_1", "label": "① 月末在产品加工成本约当产量", "unit": "件", "answer": 150, "tolerance": 0.01}, {"id": "q21_2", "label": "② 本月完工产品总成本", "unit": "元", "answer": 280000, "tolerance": 1}, {"id": "q21_3", "label": "③ 本月完工产品单位成本", "unit": "元/件", "answer": 400, "tolerance": 0.01}], "explanation": "加工约当产量=300×50%=150件；材料分配率=200,000÷(700+300)=200元/件；加工分配率=170,000÷(700+150)=200元/件；完工单位成本=400元/件，完工总成本=700×400=280,000元。"}, {"id": 22, "type": "calc", "typeName": "计算题", "score": 10, "tag": "三大要素 · 制造费用分配", "dimension": "料工费归集", "prompt": "【制造费用分配】洁净车间本月制造费用 180,000 元，A产品耗用生产工时 4,000 小时，B产品耗用 2,000 小时。请计算：", "subQuestions": [{"id": "q22_1", "label": "① 制造费用分配率", "unit": "元/小时", "answer": 30, "tolerance": 0.01}, {"id": "q22_2", "label": "② A产品应分摊制造费用", "unit": "元", "answer": 120000, "tolerance": 1}, {"id": "q22_3", "label": "③ B产品应分摊制造费用", "unit": "元", "answer": 60000, "tolerance": 1}], "explanation": "分配率=180,000÷(4,000+2,000)=30元/小时；A=4,000×30=120,000元；B=2,000×30=60,000元。"}, {"id": 23, "type": "calc", "typeName": "计算题", "score": 10, "tag": "差异分析 · 价差与量差", "dimension": "成本差异分析", "prompt": "【材料差异分析】某精密件标准单耗 3 kg/件，标准单价 40 元/kg。本月实际生产 1,000 件，实际耗用 3,100 kg，实际单价 38 元/kg。请计算（超支填正数，节约填负数）：", "subQuestions": [{"id": "q23_1", "label": "① 材料价格差异", "unit": "元", "answer": -6200, "tolerance": 1}, {"id": "q23_2", "label": "② 材料数量差异", "unit": "元", "answer": 4000, "tolerance": 1}, {"id": "q23_3", "label": "③ 材料总差异", "unit": "元", "answer": -2200, "tolerance": 1}], "explanation": "价格差异=3,100×(38-40)=-6,200元（节约）；标准用量=1,000×3=3,000kg，数量差异=(3,100-3,000)×40=+4,000元（超支）；总差异=-6,200+4,000=-2,200元（净节约）。"}, {"id": 24, "type": "judge", "typeName": "判断题", "score": 2, "tag": "核心职责 · 料工费", "dimension": "料工费归集", "prompt": "制造企业在归集储能电芯精密模组的成本时，直接材料和直接人工通常可以直接计入对应产品，而制造费用往往需要先归集再按一定基准分摊。", "answer": true, "explanation": "正确。直接料工可直接归属工单/产品，制造费用属于间接费用需先归集后分摊。"}, {"id": 25, "type": "judge", "typeName": "判断题", "score": 2, "tag": "每日工作 · 疑问解答", "dimension": "日周月流程", "prompt": "回答业务、采购或生产部门关于产品标准成本、报价毛利及领料差异的疑问，也是成本会计每日工作的重要组成部分。", "answer": true, "explanation": "正确。每日工作包含回答成本相关疑问，是业财协同的日常体现。"}, {"id": 26, "type": "judge", "typeName": "判断题", "score": 2, "tag": "成本核算 · 账实核对", "dimension": "日周月流程", "prompt": "只要ERP系统跑出的月度成本报表借贷平衡，就说明企业产品成本绝对准确，无需再与仓库或车间台账核对。", "answer": false, "explanation": "错误。借贷平衡只能保证账面逻辑自洽，若前端存在漏领料、串工单或假退料未做，依然会出现“账平实不符”和利润失真。"}, {"id": 27, "type": "judge", "typeName": "判断题", "score": 2, "tag": "在制品 · 约当产量", "dimension": "在制品核算", "prompt": "如果某产品直接材料在开工时一次性投入，那么月末计算直接材料分配率时，在产品应按100%的投料程度计入约当产量，而不能乘以加工程度。", "answer": true, "explanation": "正确。一次投料模式下，在产品所耗材料与完工产品一致（100%），只有人工和制造费用才按加工程度折算约当产量。"}, {"id": 28, "type": "judge", "typeName": "判断题", "score": 2, "tag": "成本价值 · 利润真实", "dimension": "管理控制建议", "prompt": "把成本算准、把差异分析透，是让制造企业利润表真实可信、支撑管理层科学决策的基础。", "answer": true, "explanation": "正确。这也是成本会计的核心价值所在。"}, {"id": 29, "type": "open", "typeName": "综合思考题", "score": 0, "tag": "发散实战 · 成本异动排查", "dimension": "管理控制建议", "prompt": "【新能源与精密部件制造 · 成本暴涨排查】\\n月末关账前，你发现主力产品“储能电芯精密模组”的单位成本环比暴涨，但采购单价并未上涨。结合“每日、每周、每月”成本工作流程，你会如何从料、工、费、在制品和ERP单据五个维度排查定位？如何与跨部门协同解决？", "rubric": ["1. 料：查超领、BOM变更、废品率飙升、假退料遗漏。", "2. 工：查工时统计异常、加班或返工工时激增、工单串号。", "3. 费：查产量下滑导致的单位固定制造费用分摊暴涨、大额修理费一次性计入。", "4. 在制品与ERP：查月末在制品漏盘、已完工未入库工单滞留。", "5. 协同与闭环：联合生产/仓储/PMC/品质核实，区分核算错误与经营波动并建立日周预警。"], "followUp": "面试官可追问：“如果确实是废品率上升导致的成本暴涨，你会建议公司从哪个环节切入考核？”"}, {"id": 30, "type": "open", "typeName": "综合思考题", "score": 0, "tag": "发散实战 · 体系搭建", "dimension": "管理控制建议", "prompt": "【新能源与精密部件制造 · 从手工到规范化】\\n若你接手一家新能源与精密部件制造企业，目前仍靠纯手工Excel月底算账、经常账实不符，管理层看不清各产品真实利润。请你设计一套从“日—周—月”落地的成本核算改造方案，并说明如何通过差异分析创造降本价值？", "rubric": ["1. 基础规范：统一物料编码与BOM准确性，规范领退料、废品及入库单据流转。", "2. 日周月节奏：每日核单与BOM维护；每周核对工单与ERP台账；每月固定节点盘点分摊并关账。", "3. 标准成本与ERP落地：逐步建立标准成本体系，实现差异自动暴露。", "4. 价值输出：测算产品真实毛利与边际贡献，推动采购降价、工艺降耗与呆滞料清理。"], "followUp": "面试官可追问：“推动车间规范领料和月末盘点遇到阻力时，你有什么落地技巧？”"}, {"id": 31, "type": "open", "typeName": "综合思考题", "score": 0, "tag": "备选题型 · 月末结账与ERP对账", "dimension": "管理控制建议", "prompt": "【备选题1 · 月末结账流程与ERP账实差异处理】\\n请设计一套制造企业成本会计月末结账流程，并说明如何确保材料、人工、制造费用、在产品与完工产品成本数据准确。如果发现 ERP 数据与仓库或生产现场数据不一致，你会如何处理？", "rubric": ["1. 月末结账标准化流程：单据冻结 → 盘点核对 → 费用归集 → 成本卷积与分摊 → 报表与差异分析 → 总账关账。", "2. 数据准确性保障：材料抓BOM与假退料、人工抓考勤与报工、制造费用抓口径与分摊基准、在制品抓盘点与完工程度。", "3. 账实差异处理：锁定差异范围 → 追溯单据流 → 现场复盘实物 → 合规补录/红冲 → 建立周核对防复发机制。"], "followUp": "面试官可追问：“关账期限只剩半天但ERP负库存未消除，你会如何应急处理？”"}, {"id": 32, "type": "open", "typeName": "综合思考题", "score": 0, "tag": "备选题型 · 成本上升18%差异闭环", "dimension": "管理控制建议", "prompt": "【备选题2 · 单位成本上升18%差异分析与改善闭环】\\n某产品本月单位成本较上月上升 18%，同期产量下降、废品率上升。假设你是负责该产品的成本会计，请说明你会如何开展差异分析，并提出改善建议。请尽量从数据核对、材料/人工/制造费用拆分、生产现场因素、责任部门协同和改善闭环等方面展开。", "rubric": ["1. 数据核对前置：排除BOM误改、串工单、漏盘在制品等核算失真。", "2. 料工费拆分：材料量差/价差（废品推高单耗）、人工效率差异、固定制造费用产能闲置差异。", "3. 现场因素：来料品质、设备稳定性、换线频次、新员工熟练度。", "4. 跨部门协同与闭环：采购/品质/生产/PMC协同改善，输出专项报告并纳入周度看板跟踪。"], "followUp": "面试官可追问：“产量下降推高单位固定费用时，如何测算降价接新单的保本底线？”"}] }
+    };
+
+    const QUESTION_BANKS = {
+      bank1: { id: 'bank1', name: '题库 A · 综合制造通用卷', desc: '紧扣料工费与日周月全流程标准卷', questions: QUESTIONS },
+      ...EXTRA_BANKS
+    };
+
+    function getActiveQuestions() {
+      return (QUESTION_BANKS[state.selectedBank] || QUESTION_BANKS.bank1).questions;
+    }
+
+    const STORAGE_KEY = 'cost_accountant_interview_v4';
+    const TOTAL_TIME_SECONDS = 30 * 60;
+
+    let state = {
+      isLoggedIn: false,
+      examStarted: false,
+      selectedBank: 'bank1',
+      candidateName: '',
+      candidateRole: '成本会计',
+      candidateExp: '1-3年',
+      answers: {}, // { [questionId]: value }
+      openScores: { 29: 8, 30: 8 }, // 综合题自评打分 (0-10)
+      flagged: {}, // { [questionId]: boolean }
+      submitted: false,
+      activeFilter: 'all',
+      remainingSeconds: TOTAL_TIME_SECONDS,
+      timerPaused: false
+    };
+
+    let radarChartInstance = null;
+    let timerInterval = null;
+    let modalConfirmCallback = null;
+
+    // =========================================================================
+    // 3. 初始化与持久化
+    // =========================================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed, isLoggedIn: false };
+          if (typeof state.remainingSeconds !== 'number' || state.remainingSeconds < 0) {
+            state.remainingSeconds = TOTAL_TIME_SECONDS;
+          }
+        }
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      toastText.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function openModal({ title, message, confirmText = '确认', onConfirm }) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').textContent = message;
+      document.getElementById('modalConfirmBtn').textContent = confirmText;
+      modalConfirmCallback = onConfirm;
+      document.getElementById('modalOverlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+      modalConfirmCallback = null;
+    }
+
+    // =========================================================================
+    // 4. 30分钟倒计时器
+    // =========================================================================
+    function formatTime(sec) {
+      const safe = Math.max(0, sec);
+      const m = String(Math.floor(safe / 60)).padStart(2, '0');
+      const s = String(safe % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerDisplay() {
+      const el = document.getElementById('timerDisplay');
+      const box = document.getElementById('timerBox');
+      el.textContent = formatTime(state.remainingSeconds);
+      if (state.remainingSeconds <= 300 && !state.submitted) {
+        box.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-medium';
+      } else {
+        box.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium';
+      }
+    }
+
+    function submitExamNow(autoByTimeout = false) {
+      state.submitted = true;
+      saveState();
+      updateHeaderUI();
+      updateTimerDisplay();
+      renderAnswerGrid();
+      renderQuestions();
+      renderResultDashboard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(autoByTimeout ? '30分钟倒计时结束，系统已自动交卷并统计得分！' : '答卷已提交，得分统计与正确答案已解锁！');
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        if (state.isLoggedIn && state.examStarted && !state.timerPaused && !state.submitted) {
+          state.remainingSeconds = Math.max(0, state.remainingSeconds - 1);
+          updateTimerDisplay();
+          if (state.remainingSeconds % 10 === 0) saveState();
+          if (state.remainingSeconds === 0) {
+            submitExamNow(true);
+          }
+        }
+      }, 1000);
+    }
+
+    // =========================================================================
+    // 5. 答题状态与判分逻辑
+    // =========================================================================
+    function isAnswered(q) {
+      const ans = state.answers[q.id];
+      if (q.type === 'single' || q.type === 'calc_choice') return typeof ans === 'string' && ans.length > 0;
+      if (q.type === 'multiple') return Array.isArray(ans) && ans.length > 0;
+      if (q.type === 'judge') return typeof ans === 'boolean';
+      if (q.type === 'open') return typeof ans === 'string' && ans.trim().length > 0;
+      if (q.type === 'calc') {
+        if (!ans || typeof ans !== 'object') return false;
+        return q.subQuestions.every(sq => ans[sq.id] !== undefined && ans[sq.id] !== '');
+      }
+      return false;
+    }
+
+    function gradeQuestion(q) {
+      const ans = state.answers[q.id];
+      if (q.type === 'single' || q.type === 'calc_choice') {
+        const correct = ans === q.answer;
+        return { earned: correct ? q.score : 0, max: q.score, status: correct ? 'correct' : 'wrong' };
+      }
+      if (q.type === 'judge') {
+        const correct = ans === q.answer;
+        return { earned: correct ? q.score : 0, max: q.score, status: correct ? 'correct' : 'wrong' };
+      }
+      if (q.type === 'multiple') {
+        if (!Array.isArray(ans) || ans.length === 0) return { earned: 0, max: q.score, status: 'wrong' };
+        const sortedUser = [...ans].sort().join(',');
+        const sortedKey = [...q.answer].sort().join(',');
+        if (sortedUser === sortedKey) return { earned: q.score, max: q.score, status: 'correct' };
+        // 少选且无错选得一半分
+        const allValid = ans.every(k => q.answer.includes(k));
+        if (allValid) return { earned: q.score / 2, max: q.score, status: 'partial' };
+        return { earned: 0, max: q.score, status: 'wrong' };
+      }
+      if (q.type === 'calc') {
+        if (!ans || typeof ans !== 'object') return { earned: 0, max: q.score, status: 'wrong' };
+        let correctSubs = 0;
+        q.subQuestions.forEach(sq => {
+          const val = parseFloat(ans[sq.id]);
+          if (!Number.isNaN(val) && Math.abs(val - sq.answer) <= sq.tolerance) {
+            correctSubs += 1;
+          }
+        });
+        const earned = Math.round((correctSubs / q.subQuestions.length) * q.score * 10) / 10;
+        const status = correctSubs === q.subQuestions.length ? 'correct' : (correctSubs > 0 ? 'partial' : 'wrong');
+        return { earned, max: q.score, status };
+      }
+      if (q.type === 'open') {
+        const hasText = typeof ans === 'string' && ans.trim().length > 0;
+        return { earned: 0, max: 0, status: hasText ? 'open' : 'open_empty' };
+      }
+      return { earned: 0, max: q.score, status: 'wrong' };
+    }
+
+    // =========================================================================
+    // 6. 渲染答题卡与题目列表
+    // =========================================================================
+    function renderAnswerGrid() {
+      const activeQs = getActiveQuestions();
+      const groups = [
+        { type: 'single', label: '一、单选题 (10题)', maxScore: 20 },
+        { type: 'calc_choice', label: '二、计算选择题 (5题)', maxScore: 20 },
+        { type: 'multiple', label: '三、多选题 (5题)', maxScore: 20 },
+        { type: 'calc', label: '四、计算题 (3题)', maxScore: 30 },
+        { type: 'judge', label: '五、判断题 (5题)', maxScore: 10 },
+        { type: 'open', label: '六、综合思考题 (4题)', maxScore: 0 }
+      ];
+      let answeredTotal = 0;
+      let liveTotalScore = 0;
+      activeQs.forEach(q => {
+        if (isAnswered(q)) {
+          answeredTotal += 1;
+          if (q.type !== 'open') liveTotalScore += gradeQuestion(q).earned;
+        }
+      });
+      liveTotalScore = Math.round(liveTotalScore * 10) / 10;
+
+      document.getElementById('answeredCount').textContent = answeredTotal;
+      const liveEl = document.getElementById('liveScoreDisplay');
+      if (liveEl) liveEl.textContent = liveTotalScore;
+      document.getElementById('topProgressBar').style.width = `${Math.round((answeredTotal / activeQs.length) * 100)}%`;
+
+      const container = document.getElementById('answerGrid');
+      container.innerHTML = groups.map(g => {
+        const qs = activeQs.filter(q => q.type === g.type);
+        let secEarned = 0;
+        qs.forEach(q => {
+          if (isAnswered(q) && q.type !== 'open') secEarned += gradeQuestion(q).earned;
+        });
+        secEarned = Math.round(secEarned * 10) / 10;
+        const scoreTag = g.maxScore > 0
+          ? `<span class="text-[11px] font-semibold text-blue-600">${secEarned} / 共${g.maxScore}分</span>`
+          : `<span class="text-[11px] text-slate-400">不计分</span>`;
+        const cells = qs.map(q => {
+          const done = isAnswered(q);
+          const flag = state.flagged[q.id];
+          let cls = 'bg-slate-100 text-slate-600 border-slate-200 hover:border-blue-400';
+          if (state.submitted) {
+            const res = gradeQuestion(q);
+            if (res.status === 'correct') cls = 'bg-emerald-600 text-white border-emerald-600';
+            else if (res.status === 'partial') cls = 'bg-amber-500 text-white border-amber-500';
+            else if (res.status === 'open') cls = 'bg-indigo-600 text-white border-indigo-600';
+            else if (res.status === 'open_empty') cls = 'bg-slate-300 text-slate-700 border-slate-300';
+            else cls = 'bg-red-500 text-white border-red-500';
+          } else if (flag) {
+            cls = 'bg-amber-400 text-slate-900 border-amber-500 font-bold';
+          } else if (done) {
+            cls = 'bg-blue-600 text-white border-blue-600 font-semibold';
+          }
+          return `<button type="button" data-jump="${q.id}" class="jump-btn w-8 h-8 rounded-lg border text-xs flex items-center justify-center transition ${cls}">${q.id}</button>`;
+        }).join('');
+        return `
+          <div>
+            <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600 mb-1.5">
+              <span>${g.label}</span>
+              ${scoreTag}
+            </div>
+            <div class="flex flex-wrap gap-1.5">${cells}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      const activeQs = getActiveQuestions();
+      const filtered = state.activeFilter === 'all'
+        ? activeQs
+        : activeQs.filter(q => q.type === state.activeFilter);
+
+      const showSolutions = state.submitted;
+      const inputsDisabled = !state.examStarted || state.submitted;
+
+      container.innerHTML = filtered.map(q => {
+        const res = state.submitted ? gradeQuestion(q) : null;
+        const flagActive = Boolean(state.flagged[q.id]);
+
+        let statusPill = '';
+        if (state.submitted && res) {
+          if (res.status === 'correct') {
+            statusPill = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">正确 +${res.earned}分</span>`;
+          } else if (res.status === 'partial') {
+            statusPill = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">部分正确 +${res.earned}分</span>`;
+          } else if (res.status === 'open' || res.status === 'open_empty') {
+            statusPill = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">不计分 · 人工复核</span>`;
+          } else {
+            statusPill = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">未得分 (0/${res.max}分)</span>`;
+          }
+        }
+
+        // Body by question type
+        let bodyHtml = '';
+        if (q.type === 'single' || q.type === 'calc_choice' || q.type === 'multiple') {
+          const userAns = state.answers[q.id];
+          bodyHtml = `<div class="space-y-2 mt-3">` + q.options.map(opt => {
+            const isSelected = (q.type === 'single' || q.type === 'calc_choice')
+              ? userAns === opt.key
+              : (Array.isArray(userAns) && userAns.includes(opt.key));
+            const isKey = (q.type === 'single' || q.type === 'calc_choice')
+              ? q.answer === opt.key
+              : q.answer.includes(opt.key);
+
+            let cardCls = 'option-card border border-slate-200 bg-white';
+            if (showSolutions) {
+              if (isKey) cardCls = 'option-correct border';
+              else if (isSelected && !isKey) cardCls = 'option-wrong border';
+            } else if (isSelected) {
+              cardCls = 'option-selected border';
+            }
+            if (inputsDisabled) cardCls += ' disabled-option cursor-default opacity-85';
+            else cardCls += ' cursor-pointer';
+
+            return `
+              <div data-qid="${q.id}" data-opt="${opt.key}" data-qtype="${q.type}" class="opt-trigger ${cardCls} rounded-xl px-4 py-3 flex items-start gap-3">
+                <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}">${opt.key}</span>
+                <span class="text-sm text-slate-800 leading-relaxed flex-1">${opt.text}</span>
+                ${showSolutions && isKey ? '<span class="text-xs font-semibold text-emerald-600 shrink-0 mt-0.5">✓ 正确答案</span>' : ''}
+              </div>
+            `;
+          }).join('') + `</div>`;
+        } else if (q.type === 'judge') {
+          const userAns = state.answers[q.id];
+          bodyHtml = `<div class="grid grid-cols-2 gap-3 mt-3">` + [
+            { val: true, label: '正确（√）' },
+            { val: false, label: '错误（×）' }
+          ].map(item => {
+            const isSelected = userAns === item.val;
+            const isKey = q.answer === item.val;
+            let cls = 'border-slate-200 bg-white hover:border-blue-400';
+            if (showSolutions) {
+              if (isKey) cls = 'option-correct';
+              else if (isSelected && !isKey) cls = 'option-wrong';
+            } else if (isSelected) {
+              cls = 'option-selected';
+            }
+            return `
+              <button type="button" data-qid="${q.id}" data-val="${item.val}" ${inputsDisabled ? 'disabled' : ''} class="judge-trigger border rounded-xl py-3 px-4 text-sm font-semibold flex items-center justify-center gap-2 transition ${cls}">
+                <span>${item.label}</span>
+                ${showSolutions && isKey ? '<span class="text-xs text-emerald-600">✓</span>' : ''}
+              </button>
+            `;
+          }).join('') + `</div>`;
+        } else if (q.type === 'calc') {
+          const ansObj = state.answers[q.id] || {};
+          bodyHtml = `<div class="space-y-3 mt-3 bg-slate-50 rounded-xl p-4 border border-slate-200">` +
+            q.subQuestions.map(sq => {
+              const val = ansObj[sq.id] ?? '';
+              const numVal = parseFloat(val);
+              const isSubOk = !Number.isNaN(numVal) && Math.abs(numVal - sq.answer) <= sq.tolerance;
+              return `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <label for="${sq.id}" class="text-sm text-slate-700 font-medium">${sq.label}</label>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <input id="${sq.id}" data-qid="${q.id}" data-subid="${sq.id}" type="number" step="any" value="${val}" ${inputsDisabled ? 'disabled' : ''} placeholder="输入数值" class="calc-input w-36 px-3 py-1.5 text-sm rounded-lg border ${state.submitted ? (isSubOk ? 'border-emerald-500 bg-emerald-50' : 'border-red-400 bg-red-50') : 'border-slate-300 bg-white'} focus:outline-none focus:border-blue-500 text-right font-mono" />
+                    <span class="text-xs text-slate-500 w-14">${sq.unit}</span>
+                    ${showSolutions ? `<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded">参考: ${sq.answer}</span>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('') + `</div>`;
+        } else if (q.type === 'open') {
+          const val = state.answers[q.id] || '';
+          bodyHtml = `
+            <div class="mt-3 space-y-2">
+              <textarea data-qid="${q.id}" rows="5" ${inputsDisabled ? 'disabled' : ''} placeholder="请结合制造企业成本会计实务，发散性作答（本题不计入100分总分，重点考察实务思路与逻辑）..." class="open-textarea w-full px-4 py-3 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500 bg-white leading-relaxed">${val}</textarea>
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span>发散性开放题 · 不计入总分（交卷后可查看考察要点与追问参考）</span>
+                <span id="wordCount_${q.id}">${val.length} 字</span>
+              </div>
+            </div>
+          `;
+        }
+
+        // Solution / Rubric Panel
+        let solutionHtml = '';
+        if (showSolutions) {
+          if (q.type === 'open') {
+            solutionHtml = `
+              <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div class="text-xs font-bold text-indigo-700 flex items-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i> 发散性回答核心考察维度（面试官评分参考）
+                </div>
+                <ul class="space-y-1.5 text-xs text-slate-700 leading-relaxed">
+                  ${q.rubric.map(r => `<li class="flex items-start gap-2"><span class="text-indigo-500 mt-0.5">•</span><span>${r}</span></li>`).join('')}
+                </ul>
+                <div class="pt-2 border-t border-slate-200 text-xs text-amber-800 bg-amber-50/80 px-3 py-2 rounded-lg">
+                  <strong>面试追问建议：</strong>${q.followUp}
+                </div>
+              </div>
+            `;
+          } else {
+            const keyText = q.type === 'judge' ? (q.answer ? '正确（√）' : '错误（×）')
+              : q.type === 'multiple' ? q.answer.join('、')
+              : q.type === 'calc' ? q.subQuestions.map(s => `${s.answer}${s.unit}`).join('；')
+              : q.answer;
+            solutionHtml = `
+              <div class="mt-4 p-4 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-1.5">
+                <div class="text-xs font-bold text-emerald-800">标准答案：${keyText}</div>
+                <div class="text-xs text-slate-700 whitespace-pre-line leading-relaxed">${q.explanation}</div>
+              </div>
+            `;
+          }
+        }
+
+        return `
+          <article id="qcard_${q.id}" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm print-break">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-bold">第 ${q.id} 题</span>
+                <span class="px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold">${q.typeName} · ${q.type === 'open' ? '不计分' : q.score + '分'}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-xs">${q.tag}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                ${statusPill}
+                <button type="button" data-flag="${q.id}" class="flag-btn no-print inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs border transition ${flagActive ? 'bg-amber-50 border-amber-300 text-amber-700 font-semibold' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'}">
+                  <i data-lucide="flag" class="w-3.5 h-3.5"></i> ${flagActive ? '已标记' : '标记'}
+                </button>
+              </div>
+            </div>
+            <h3 class="text-sm sm:text-base font-semibold text-slate-900 whitespace-pre-line leading-relaxed">${q.prompt}</h3>
+            ${bodyHtml}
+            ${solutionHtml}
+          </article>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 7. 评分报告与 Radar 图表
+    // =========================================================================
+    function renderResultDashboard() {
+      const dash = document.getElementById('resultDashboard');
+      if (!state.submitted) {
+        dash.classList.add('hidden');
+        return;
+      }
+      dash.classList.remove('hidden');
+
+      let totalEarned = 0;
+      const typeStats = {
+        single: { label: '一、单选题 (10题)', earned: 0, max: 20 },
+        calc_choice: { label: '二、计算选择题 (5题)', earned: 0, max: 20 },
+        multiple: { label: '三、多选题 (5题)', earned: 0, max: 20 },
+        calc: { label: '四、计算题 (3题)', earned: 0, max: 30 },
+        judge: { label: '五、判断题 (5题)', earned: 0, max: 10 },
+        open: { label: '六、综合思考题 (4题·不计分)', earned: 0, max: 0 }
+      };
+
+      const dimStats = {
+        '料工费归集': { earned: 0, max: 0 },
+        '日周月流程': { earned: 0, max: 0 },
+        '在制品核算': { earned: 0, max: 0 },
+        '成本差异分析': { earned: 0, max: 0 },
+        '管理控制建议': { earned: 0, max: 0 }
+      };
+
+      getActiveQuestions().forEach(q => {
+        const res = gradeQuestion(q);
+        totalEarned += res.earned;
+        typeStats[q.type].earned += res.earned;
+        if (dimStats[q.dimension]) {
+          dimStats[q.dimension].earned += res.earned;
+          dimStats[q.dimension].max += res.max;
+        }
+      });
+
+      totalEarned = Math.round(totalEarned * 10) / 10;
+      const name = state.candidateName.trim() || '应聘者';
+      const bankTitle = (QUESTION_BANKS[state.selectedBank] || QUESTION_BANKS.bank1).name;
+      document.getElementById('reportCandidateName').textContent = `${name}（${bankTitle}）`;
+      document.getElementById('totalScoreDisplay').textContent = totalEarned;
+
+      const passed = totalEarned >= 60;
+      const passBadge = document.getElementById('passBadge');
+      if (passed) {
+        passBadge.textContent = '及格 (≥60分)';
+        passBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } else {
+        passBadge.textContent = '不及格 (<60分)';
+        passBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200';
+      }
+
+      let levelText = '不及格（未达到60分及格线），基础尚需夯实';
+      if (totalEarned >= 85) levelText = '优秀！具备扎实的制造企业全盘成本核算与管理分析能力';
+      else if (totalEarned >= 75) levelText = '良好，核心核算与流程清晰，可胜任日常成本岗位';
+      else if (totalEarned >= 60) levelText = '及格，基本掌握成本核算流程，部分计算与差异分析细节可进一步提升';
+      const usedSeconds = Math.max(0, TOTAL_TIME_SECONDS - state.remainingSeconds);
+      document.getElementById('reportSummaryText').textContent = `用时 ${formatTime(usedSeconds)} · 满分100分（60分及格） · 评估结论：${levelText}`;
+
+      // Breakdown bars
+      document.getElementById('sectionScoreBreakdown').innerHTML = Object.values(typeStats).map(st => {
+        if (st.max === 0) {
+          return `
+            <div class="pt-1">
+              <div class="flex justify-between text-xs font-medium text-indigo-700">
+                <span>${st.label}</span>
+                <span>不计入总分（供面试官结合考察要点评估）</span>
+              </div>
+            </div>
+          `;
+        }
+        const pct = Math.round((st.earned / st.max) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+              <span>${st.label}</span>
+              <span><strong>${Math.round(st.earned * 10) / 10}</strong> / ${st.max} 分 (${pct}%)</span>
+            </div>
+            <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full bg-blue-600 rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Radar Chart
+      const labels = Object.keys(dimStats);
+      const dataVals = labels.map(k => dimStats[k].max > 0 ? Math.round((dimStats[k].earned / dimStats[k].max) * 100) : 0);
+
+      const ctx = document.getElementById('competencyRadarChart').getContext('2d');
+      if (radarChartInstance) radarChartInstance.destroy();
+      radarChartInstance = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels,
+          datasets: [{
+            label: '能力掌握度 (%)',
+            data: dataVals,
+            backgroundColor: 'rgba(37, 99, 235, 0.18)',
+            borderColor: 'rgba(37, 99, 235, 0.9)',
+            pointBackgroundColor: 'rgba(37, 99, 235, 1)',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0,
+              max: 100,
+              ticks: { stepSize: 25, font: { size: 10 } },
+              pointLabels: { font: { size: 11, weight: '600' } }
+            }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    }
+
+    function updateHeaderUI() {
+      const statusBadge = document.getElementById('statusBadge');
+      const submitBtnText = document.getElementById('submitBtnText');
+      const startBtn = document.getElementById('startExamBtn');
+      const startBtnText = document.getElementById('startExamBtnText');
+      const preStartBanner = document.getElementById('preStartBanner');
+
+      const candBankEl = document.getElementById('candidateBankSelect');
+      if (candBankEl) {
+        candBankEl.value = state.selectedBank;
+        candBankEl.disabled = state.examStarted || state.submitted;
+      }
+      if (state.submitted) {
+        statusBadge.textContent = '已交卷';
+        statusBadge.className = 'px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+        submitBtnText.textContent = '查看报告';
+        startBtn.classList.add('hidden');
+        preStartBanner.classList.add('hidden');
+      } else if (state.examStarted) {
+        statusBadge.textContent = '答题中';
+        statusBadge.className = 'px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200';
+        submitBtnText.textContent = '提交答卷';
+        startBtn.disabled = true;
+        startBtn.className = 'w-full mt-2 py-2.5 px-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-default';
+        startBtnText.textContent = '已开始答题（计时中）';
+        preStartBanner.classList.add('hidden');
+      } else {
+        statusBadge.textContent = '待开始';
+        statusBadge.className = 'px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200';
+        submitBtnText.textContent = '提交答卷';
+        startBtn.disabled = false;
+        startBtn.className = 'w-full mt-2 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition';
+        startBtnText.textContent = '填完姓名，点击开始答题';
+        preStartBanner.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 8. 事件绑定
+    // =========================================================================
+    function bindEvents() {
+      // Candidate inputs
+      document.getElementById('candidateName').value = state.candidateName;
+      document.getElementById('candidateRole').value = state.candidateRole;
+      document.getElementById('candidateExp').value = state.candidateExp;
+
+      document.getElementById('candidateName').addEventListener('input', e => {
+        state.candidateName = e.target.value;
+        saveState();
+      });
+      document.getElementById('candidateRole').addEventListener('input', e => {
+        state.candidateRole = e.target.value;
+        saveState();
+      });
+      document.getElementById('candidateExp').addEventListener('change', e => {
+        state.candidateExp = e.target.value;
+        saveState();
+      });
+      document.getElementById('candidateBankSelect').addEventListener('change', e => {
+        if (state.examStarted || state.submitted) return;
+        state.selectedBank = e.target.value;
+        state.answers = {};
+        state.flagged = {};
+        saveState();
+        renderAnswerGrid();
+        renderQuestions();
+        showToast(`已切换至 ${(QUESTION_BANKS[state.selectedBank] || QUESTION_BANKS.bank1).name}`);
+      });
+
+      // Framework toggle
+      document.getElementById('toggleFrameworkBtn').addEventListener('click', () => {
+        const content = document.getElementById('frameworkContent');
+        const chevron = document.getElementById('frameworkChevron');
+        content.classList.toggle('hidden');
+        chevron.classList.toggle('rotate-180');
+      });
+
+
+
+      // Start Exam (requires candidate name)
+      function handleStartExam() {
+        if (state.examStarted || state.submitted) return;
+        const nameVal = document.getElementById('candidateName').value.trim();
+        if (!nameVal) {
+          document.getElementById('candidateName').focus();
+          showToast('请先填写您的姓名，再点击开始答题！');
+          return;
+        }
+        state.candidateName = nameVal;
+        state.examStarted = true;
+        saveState();
+        updateHeaderUI();
+        renderQuestions();
+        showToast('已开始答题，30分钟倒计时启动！');
+      }
+      document.getElementById('startExamBtn').addEventListener('click', handleStartExam);
+      document.getElementById('bannerStartBtn').addEventListener('click', handleStartExam);
+
+      // Filter tabs
+      document.getElementById('sectionTabs').addEventListener('click', e => {
+        const btn = e.target.closest('.filter-tab');
+        if (!btn) return;
+        state.activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-tab').forEach(b => {
+          b.className = b === btn
+            ? 'filter-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white whitespace-nowrap transition'
+            : 'filter-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 whitespace-nowrap transition';
+        });
+        renderQuestions();
+      });
+
+      // Answer Grid jump
+      document.getElementById('answerGrid').addEventListener('click', e => {
+        const btn = e.target.closest('.jump-btn');
+        if (!btn) return;
+        const qid = Number(btn.dataset.jump);
+        if (state.activeFilter !== 'all') {
+          state.activeFilter = 'all';
+          document.querySelectorAll('.filter-tab').forEach(b => {
+            b.className = b.dataset.filter === 'all'
+              ? 'filter-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white whitespace-nowrap transition'
+              : 'filter-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 whitespace-nowrap transition';
+          });
+          renderQuestions();
+        }
+        const target = document.getElementById(`qcard_${qid}`);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // Question interactions (delegation)
+      const qContainer = document.getElementById('questionsContainer');
+
+      qContainer.addEventListener('click', e => {
+        // Flag toggle
+        const flagBtn = e.target.closest('.flag-btn');
+        if (flagBtn) {
+          const qid = Number(flagBtn.dataset.flag);
+          state.flagged[qid] = !state.flagged[qid];
+          saveState();
+          renderAnswerGrid();
+          renderQuestions();
+          return;
+        }
+
+        if (!state.examStarted) {
+          showToast('请先填写姓名并点击“开始答题”！');
+          return;
+        }
+        if (state.submitted) return;
+
+        // Single / Multiple option click
+        const optEl = e.target.closest('.opt-trigger');
+        if (optEl) {
+          const qid = Number(optEl.dataset.qid);
+          const opt = optEl.dataset.opt;
+          const qtype = optEl.dataset.qtype;
+          if (qtype === 'single' || qtype === 'calc_choice') {
+            state.answers[qid] = opt;
+          } else {
+            const prev = Array.isArray(state.answers[qid]) ? [...state.answers[qid]] : [];
+            const idx = prev.indexOf(opt);
+            if (idx >= 0) prev.splice(idx, 1);
+            else prev.push(opt);
+            state.answers[qid] = prev;
+          }
+          saveState();
+          renderAnswerGrid();
+          renderQuestions();
+          return;
+        }
+
+        // Judge click
+        const judgeEl = e.target.closest('.judge-trigger');
+        if (judgeEl) {
+          const qid = Number(judgeEl.dataset.qid);
+          state.answers[qid] = judgeEl.dataset.val === 'true';
+          saveState();
+          renderAnswerGrid();
+          renderQuestions();
+        }
+      });
+
+      qContainer.addEventListener('input', e => {
+        if (e.target.classList.contains('calc-input') && !state.submitted) {
+          const qid = Number(e.target.dataset.qid);
+          const subid = e.target.dataset.subid;
+          if (!state.answers[qid] || typeof state.answers[qid] !== 'object') state.answers[qid] = {};
+          state.answers[qid][subid] = e.target.value;
+          saveState();
+          renderAnswerGrid();
+        } else if (e.target.classList.contains('open-textarea') && !state.submitted) {
+          const qid = Number(e.target.dataset.qid);
+          state.answers[qid] = e.target.value;
+          const wc = document.getElementById(`wordCount_${qid}`);
+          if (wc) wc.textContent = `${e.target.value.length} 字`;
+          saveState();
+          renderAnswerGrid();
+        }
+      });
+
+      // Submit Exam
+      document.getElementById('submitExamBtn').addEventListener('click', () => {
+        if (state.submitted) {
+          document.getElementById('resultDashboard').scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+        if (!state.examStarted) {
+          showToast('请先填写姓名并点击“开始答题”！');
+          return;
+        }
+        const unanswered = getActiveQuestions().filter(q => !isAnswered(q)).length;
+        const msg = unanswered > 0
+          ? `当前还有 ${unanswered} 道题未作答，确认现在提交答卷并生成评估报告吗？`
+          : '全部 32 道题已作答完毕，确认提交答卷并生成面试评估报告吗？';
+
+        openModal({
+          title: '提交面试答卷',
+          message: msg,
+          confirmText: '确认提交',
+          onConfirm: () => {
+            submitExamNow(false);
+          }
+        });
+      });
+
+      // Reset Exam
+      document.getElementById('resetExamBtn').addEventListener('click', () => {
+        openModal({
+          title: '重置答卷',
+          message: '确定要清空所有已填答案并重新开始计时吗？此操作不可撤销。',
+          confirmText: '确认重置',
+          onConfirm: () => {
+            state = {
+              isLoggedIn: true,
+              examStarted: false,
+              selectedBank: state.selectedBank,
+              candidateName: '',
+              candidateRole: '成本会计',
+              candidateExp: '1-3年',
+              answers: {},
+              openScores: { 29: 8, 30: 8 },
+              flagged: {},
+              submitted: false,
+              activeFilter: 'all',
+              remainingSeconds: TOTAL_TIME_SECONDS,
+              timerPaused: false
+            };
+            document.getElementById('candidateName').value = '';
+            document.getElementById('candidateRole').value = '成本会计';
+            document.getElementById('candidateExp').value = '1-3年';
+            saveState();
+            updateHeaderUI();
+            updateTimerDisplay();
+            renderAnswerGrid();
+            renderQuestions();
+            renderResultDashboard();
+            showToast('已重置答卷并重新开启30分钟倒计时');
+          }
+        });
+      });
+
+      // Print Report
+      document.getElementById('printReportBtn').addEventListener('click', () => {
+        window.print();
+      });
+
+      // Modal actions
+      document.getElementById('modalCancelBtn').addEventListener('click', closeModal);
+      document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+        const cb = modalConfirmCallback;
+        closeModal();
+        if (cb) cb();
+      });
+    }
+
+    // =========================================================================
+    // 9. 3D 线条科技感登录封面 & 登录验证
+    // =========================================================================
+    let sceneAnimId = null;
+
+    function init3DLoginScene() {
+      const canvas = document.getElementById('bg3dCanvas');
+      if (!canvas || !window.THREE) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.z = 11;
+
+      const group = new THREE.Group();
+      scene.add(group);
+
+      // 外层线框二十面体（浅色背景高对比科技蓝）
+      const outerGeo = new THREE.IcosahedronGeometry(4.2, 1);
+      const outerWire = new THREE.WireframeGeometry(outerGeo);
+      const outerMat = new THREE.LineBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.32 });
+      const outerMesh = new THREE.LineSegments(outerWire, outerMat);
+      group.add(outerMesh);
+
+      // 内层线框八面体
+      const innerGeo = new THREE.OctahedronGeometry(2.3, 1);
+      const innerWire = new THREE.WireframeGeometry(innerGeo);
+      const innerMat = new THREE.LineBasicMaterial({ color: 0x4f46e5, transparent: true, opacity: 0.42 });
+      const innerMesh = new THREE.LineSegments(innerWire, innerMat);
+      group.add(innerMesh);
+
+      // 轨道数据环
+      const ringGeo = new THREE.TorusGeometry(5.6, 0.025, 8, 90);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.34 });
+      const ring1 = new THREE.Mesh(ringGeo, ringMat);
+      ring1.rotation.x = Math.PI / 3;
+      group.add(ring1);
+
+      const ring2 = new THREE.Mesh(
+        new THREE.TorusGeometry(6.4, 0.02, 8, 90),
+        new THREE.MeshBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.28 })
+      );
+      ring2.rotation.y = Math.PI / 4;
+      group.add(ring2);
+
+      // 粒子矩阵点阵
+      const pCount = 260;
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount * 3; i++) {
+        pPos[i] = (Math.random() - 0.5) * 24;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0x2563eb, size: 0.08, transparent: true, opacity: 0.45 });
+      const particles = new THREE.Points(pGeo, pMat);
+      scene.add(particles);
+
+      function resize3D() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+      resize3D();
+      window.addEventListener('resize', resize3D);
+
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', e => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 0.6;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 0.6;
+      });
+
+      function animate() {
+        if (state.isLoggedIn) {
+          sceneAnimId = null;
+          return;
+        }
+        sceneAnimId = requestAnimationFrame(animate);
+        outerMesh.rotation.y += 0.0025;
+        outerMesh.rotation.x += 0.0012;
+        innerMesh.rotation.y -= 0.004;
+        ring1.rotation.z += 0.002;
+        ring2.rotation.z -= 0.0015;
+        particles.rotation.y += 0.0008;
+        group.rotation.y += (mouseX - group.rotation.y) * 0.04;
+        group.rotation.x += (mouseY - group.rotation.x) * 0.04;
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    function bindLoginEvents() {
+      const form = document.getElementById('loginForm');
+      const pwdInput = document.getElementById('loginPassword');
+      const errBox = document.getElementById('loginError');
+      const togglePwdBtn = document.getElementById('togglePwdBtn');
+
+      togglePwdBtn.addEventListener('click', () => {
+        pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+      });
+
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const account = document.getElementById('loginAccount').value;
+        const pwd = pwdInput.value.trim();
+
+        if (account !== '成本会计' || pwd !== '123') {
+          errBox.textContent = '账号或密码错误！请选择“成本会计”并输入正确密码（123）。';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        errBox.classList.add('hidden');
+        const chosenBank = document.getElementById('loginBankSelect').value;
+        if (chosenBank && chosenBank !== state.selectedBank) {
+          state.selectedBank = chosenBank;
+          state.answers = {};
+          state.flagged = {};
+        }
+        state.isLoggedIn = true;
+        updateHeaderUI();
+        renderAnswerGrid();
+        renderQuestions();
+        document.getElementById('loginCover').classList.add('hidden');
+        document.getElementById('examApp').classList.remove('hidden');
+        startTimer();
+        showToast('登录成功！请先填写姓名，再点击“开始答题”启动倒计时。');
+        if (window.lucide) lucide.createIcons();
+      });
+    }
+
+    // =========================================================================
+    // 10. 启动
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      bindLoginEvents();
+      bindEvents();
+      updateHeaderUI();
+      updateTimerDisplay();
+      renderAnswerGrid();
+      renderQuestions();
+      renderResultDashboard();
+      init3DLoginScene();
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
